@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Small Punjabi apps for adults with Down syndrome. Offline, voice first.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

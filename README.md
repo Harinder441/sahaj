@@ -80,3 +80,8 @@ docs/ADD-AN-APP.md      how to add an app
 - **Another language:** the clock's wording rules are in `apps/clock/time-words.js`; `npm run verify` checks them
   for every minute of the day.
 - **Another app:** see [docs/ADD-AN-APP.md](docs/ADD-AN-APP.md).
+
+## Licence
+
+The code is MIT ([LICENSE](LICENSE)). The voice clips in `audio/` carry their own terms: see [NOTICE](NOTICE) and each
+pack's `pack.json`.
