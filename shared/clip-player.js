@@ -17,28 +17,44 @@ export function loadClipPack(app, { lang = 'pa', root = siteRoot() } = {}) {
   const AC = window.AudioContext || window.webkitAudioContext;
   const decoder = window.OfflineAudioContext ? new OfflineAudioContext(1, 1, 48000) : null;
 
-  pack.loaded = (async () => {
+  const files = new Map();
+  const loading = new Map();
+  const load = (id) => {
+    if (!loading.has(id)) loading.set(id, (async () => {
+      try {
+        const r = await fetch(new URL(files.get(id), base));
+        if (!r.ok) return;
+        pack.buffers.set(id, await decoder.decodeAudioData(await r.arrayBuffer()));
+        pack.onProgress(pack);
+      } catch { /* a clip that fails to load keeps its sentences on the fallback voice */ }
+    })());
+    return loading.get(id);
+  };
+
+  const manifest = (async () => {
     try {
       const res = await fetch(new URL('manifest.json', base));
       if (!res.ok) return;
       const m = await res.json();
       pack.info = m.pack || null;
-      const clips = Object.entries(m.clips || {});
-      clips.forEach(([id]) => pack.listed.add(id));
-      if (!AC || !decoder) return;
-      await workerReady();
-      for (const [id, file] of clips) {
-        try {
-          const r = await fetch(new URL(file, base));
-          if (!r.ok) continue;
-          pack.buffers.set(id, await decoder.decodeAudioData(await r.arrayBuffer()));
-          pack.onProgress(pack);
-        } catch { /* a clip that fails to load keeps its sentences on the fallback voice */ }
-      }
+      for (const [id, file] of Object.entries(m.clips || {})) { files.set(id, file); pack.listed.add(id); }
     } catch { /* no manifest: fallback voice only */ }
   })();
 
+  pack.loaded = (async () => {
+    await manifest;
+    if (!AC || !decoder) return;
+    await workerReady();
+    for (const id of files.keys()) await load(id);
+  })();
+
   pack.has = (ids) => ids.every((id) => pack.buffers.has(id));
+
+  pack.ensure = async (ids, timeoutMs = 3000) => {
+    if (!AC || !decoder || pack.has(ids)) return;
+    const all = (async () => { await manifest; await Promise.all(ids.filter((id) => files.has(id)).map(load)); })();
+    await Promise.race([all, wait(timeoutMs)]);
+  };
 
   pack.unlock = () => {
     if (!AC) return;

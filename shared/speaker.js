@@ -36,13 +36,18 @@ export function createSpeaker({ pack, lang = 'pa-IN', rate = 0.85, caption = () 
   sp.say = async (sentence, route, { alwaysCaption = false } = {}) => {
     caption(sentence, alwaysCaption || route === 'caption');
     if (route === 'clips') {
-      try { await pack.play(sentence.clips); return; } catch {
+      try { await pack.play(sentence.clips); return route; } catch {
         route = sp.voice ? 'voice' : 'caption';
         caption(sentence, alwaysCaption || route === 'caption');
       }
     }
-    if (route === 'voice') return sp.tts(sentence.text);
-    return wait(2600 + sentence.text.length * 45);
+    if (route === 'voice') { await sp.tts(sentence.text); return route; }
+    await wait(2600 + sentence.text.length * 45);
+    return route;
+  };
+
+  sp.prepare = async (ids) => {
+    if (pack && (sp.forced === 'auto' || sp.forced === 'clips')) await pack.ensure(ids);
   };
 
   return sp;

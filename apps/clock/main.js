@@ -64,14 +64,17 @@ const speaker = createSpeaker({ pack, caption, onChange: () => setTimeout(showSt
 pack.onProgress = () => showStatus();
 pack.loaded.then(() => showStatus());
 const said = (s) => ({ ...s, text: s.gur });
+const ROUTE_NAMES = { clips: 'recorded clips', voice: 'device Punjabi voice', caption: 'caption only (no sound)', '-': 'no tap yet' };
 
 async function speakPair() {
   const now = timeNow();
   const t = W.sentences(now.h, now.m, { nearFrom: S.nearFrom, style: S.style });
-  const route = speaker.routeFor([...t.s1.clips, ...t.s2.clips]);
+  const ids = [...t.s1.clips, ...t.s2.clips];
+  await speaker.prepare(ids);
+  const route = speaker.routeFor(ids);
   S.lastRoute = route; showStatus();
   if (route !== 'clips') speaker.cancel();
-  await speaker.say(said(t.s1), route, { alwaysCaption: TEST });
+  S.lastRoute = await speaker.say(said(t.s1), route, { alwaysCaption: TEST }); showStatus();
   await wait(650);
   light(t.next, true);
   await speaker.say(said(t.s2), route, { alwaysCaption: TEST });
@@ -115,7 +118,7 @@ function showStatus() {
   const v = speaker.voice;
   $('#status').innerHTML = `<div><span class="k">Recorded clips:</span> ${listed} / ${all.size} for style ${S.style === 'quarter' ? 'A' : 'B'} in the voice pack · ${ready} loaded on this device${pack.info && pack.info.voice ? ` · voice: ${pack.info.voice}${pack.info.synthetic ? ' (synthetic)' : ''}` : ''}</div>
     <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
-    <div><span class="k">Route used on the last tap:</span> ${S.lastRoute} · setting: ${speaker.forced}</div>
+    <div><span class="k">Route used on the last tap:</span> ${ROUTE_NAMES[S.lastRoute] || S.lastRoute} · setting: ${speaker.forced}</div>
     <div><span class="k">Screen kept on:</span> ${wakeLockHeld() ? 'yes' : 'no (needs https or localhost, and browser support)'}</div>
     <div><span class="k">Works offline:</span> ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'yes, saved on this device' : 'not yet (first visit still saving, or the dev server)'}</div>`;
 }
@@ -168,6 +171,10 @@ async function selfTest() {
   const box = document.createElement('div');
   box.className = 'out noprint'; box.id = 'selftest'; box.textContent = 'Self-test: waiting for the clips…';
   $('#status').after(box);
+  const early = loadClipPack('clock'), n = timeNow(), t0 = performance.now();
+  const earlyIds = [...W.sentences(n.h, n.m).s1.clips, ...W.sentences(n.h, n.m).s2.clips];
+  await early.ensure(earlyIds);
+  const earlyTap = { ms: Math.round(performance.now() - t0), ready: early.has(earlyIds), clips: earlyIds.length };
   await pack.loaded;
   let checked = 0, viaClips = 0;
   const missing = new Set();
@@ -184,9 +191,10 @@ async function selfTest() {
   const r = (x) => Math.round(x * 10) / 10;
   const result = { checked, viaClips, decoded: bufs.length, listed: pack.listed.size, missing: [...missing],
     totalSeconds: Math.round(total * 1000) / 1000, leadMaxMs: r(Math.max(...lead)), leadMeanMs: r(lead.reduce((a, b) => a + b, 0) / lead.length),
-    tailMaxMs: r(Math.max(...tail)), tailMeanMs: r(tail.reduce((a, b) => a + b, 0) / tail.length) };
+    tailMaxMs: r(Math.max(...tail)), tailMeanMs: r(tail.reduce((a, b) => a + b, 0) / tail.length), earlyTap };
   box.innerHTML = `<b>Self-test</b> · times checked ${result.checked} (24 hours × :00 :05 :15 :30 :40 :45 :59 × 2 styles) · route "clips" for ${result.viaClips} · clips decoded ${result.decoded} / ${result.listed} · missing ${result.missing.length ? result.missing.join(', ') : 'none'}<br>
-    decoded total ${result.totalSeconds} s · silence below −50 dBFS at the start: max ${result.leadMaxMs} ms, mean ${result.leadMeanMs} ms · at the end: max ${result.tailMaxMs} ms, mean ${result.tailMeanMs} ms`;
+    decoded total ${result.totalSeconds} s · silence below −50 dBFS at the start: max ${result.leadMaxMs} ms, mean ${result.leadMeanMs} ms · at the end: max ${result.tailMaxMs} ms, mean ${result.tailMeanMs} ms<br>
+    tap at page open (before the clips were saved): its ${earlyTap.clips} clips ${earlyTap.ready ? 'ready' : 'NOT ready'} after ${earlyTap.ms} ms (wait limit 3000 ms)`;
   window.SELFTEST = result;
 }
 
