@@ -1,3 +1,6 @@
-[
-  { "id": "clock", "name": "ਘੜੀ", "label": "Clock", "color": "#7fc8ff" }
-]
+{
+  "site": { "name": "Sahaj", "description": "Small Punjabi apps that speak. Offline, voice first.", "color": "#f4efe4", "theme": "#f4efe4" },
+  "apps": [
+    { "id": "clock", "name": "ਘੜੀ", "roman": "Ghadi", "label": "Clock", "color": "#7fc8ff", "theme": "#1d2433" }
+  ]
+}

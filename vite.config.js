@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { defineConfig } from 'vite';
 import { ROOT, readApps, writeAudioManifests } from './scripts/audio-manifest.mjs';
+import { appAssets, headTags, identities } from './scripts/app-assets.mjs';
 
 const apps = readApps();
 const OUT = path.join(ROOT, 'dist');
@@ -15,14 +16,31 @@ function walk(dir) {
   });
 }
 
-function tiles() {
+function identity() {
+  const byDir = new Map(identities().map((id) => [id.dir, id]));
   return {
-    name: 'sahaj-tiles',
+    name: 'sahaj-identity',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = appAssets().get(decodeURIComponent(req.url.split('?')[0]).replace(/^\//, ''));
+        if (!file) return next();
+        if (req.url.includes('.webmanifest')) res.setHeader('content-type', 'application/manifest+json');
+        else if (req.url.endsWith('.png')) res.setHeader('content-type', 'image/png');
+        else if (req.url.endsWith('.svg')) res.setHeader('content-type', 'image/svg+xml');
+        res.end(file);
+      });
+    },
+    generateBundle() {
+      for (const [fileName, source] of appAssets()) this.emitFile({ type: 'asset', fileName, source });
+    },
     transformIndexHtml: {
-      order: 'pre',
-      handler(html) {
-        const list = apps.map((a) => `<a class="tile" href="./${a.id}/" style="--bg:${a.color}" aria-label="${a.name} · ${a.label}"><img src="./${a.id}/tile.svg" alt=""></a>`);
-        return html.replace('<!--tiles-->', list.join('\n    '));
+      order: 'post',
+      handler(html, ctx) {
+        const dir = path.relative(path.join(ROOT, 'apps'), path.dirname(ctx.filename)).split(path.sep).join('/');
+        const id = byDir.get(dir ? `${dir}/` : '');
+        if (!id) return html;
+        const list = apps.map((a) => `<a class="tile" href="./${a.id}/" aria-label="${a.name} · ${a.label}"><img src="./${a.id}/icon.svg" alt=""><span>${a.name}</span></a>`);
+        return html.replace(/<title>[\s\S]*?<\/title>\n?/, '').replace('</head>', `${headTags(id)}\n</head>`).replace('<!--tiles-->', list.join('\n    '));
       },
     },
   };
@@ -70,8 +88,8 @@ function precache() {
 export default defineConfig({
   root: path.join(ROOT, 'apps'),
   base: './',
-  publicDir: path.join(ROOT, 'public'),
-  plugins: [tiles(), audio(), precache()],
+  publicDir: false,
+  plugins: [identity(), audio(), precache()],
   build: {
     outDir: OUT,
     emptyOutDir: true,

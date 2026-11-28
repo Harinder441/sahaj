@@ -13,6 +13,7 @@
     "check": "npm run verify && npm run build"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "vite": "^8.3.8"
   }
 }

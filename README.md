@@ -17,7 +17,9 @@ All Punjabi wording is a draft until a native speaker has checked it.
 
 ## How it works
 
-- **One site, one URL.** The front page shows one picture tile per app; each app lives at `<site>/<app>/`.
+- **One site, one URL, each app installs on its own.** The front page lists every app with its icon and name; each app
+  lives at `<site>/<app>/` with its own title, icon and web manifest. Open an app, then "Add to Home screen", and it
+  gets its own icon and name and opens straight into that app.
 - **Offline after one visit.** A service worker saves every page, script and audio clip on the first visit. After that
   the site opens with no network. A new version downloads in the background and is used from the next time the site is
   opened, never in the middle of use.
@@ -34,24 +36,28 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev        # http://localhost:5173/ and /clock/ (no offline mode in dev)
-npm run check      # word rules for every minute of the day + build + precache check
+npm run check      # word rules for every minute of the day + build + precache and manifest check
 npm run preview    # the built site with offline mode, http://localhost:4173/
 ```
 
 `npm run build` writes a static site to `dist/`. It uses relative paths, so it runs from any folder on any static host
-(it needs https, or localhost, for offline mode and the screen lock). Add it to the phone's home screen from the
-browser menu to open it like an app.
+(it needs https, or localhost, for offline mode and the screen lock).
+
+**On a phone:** open the site, tap an app, then use the browser menu → "Add to Home screen" (or "Install app"). Do this
+for each app you want as its own icon. Add the apps before the Sahaj front page, if you add that at all: the front
+page's own manifest is limited to `index.html` so it never claims an app's pages, but browsers handle overlapping
+apps on one site unevenly.
 
 ## Layout
 
 ```
-apps/index.html         front page (tiles come from apps.json)
-apps/<app>/             one folder per app: index.html, main.js, tile.svg
-apps.json               the list of apps
+apps/index.html         front page (tiles and titles come from apps.json)
+apps/icon.svg           the Sahaj icon
+apps/<app>/             one folder per app: index.html, main.js, icon.svg
+apps.json               site name and the list of apps (names, colours)
 shared/                 used by every app: clip player, voice fallback, offline, screen lock, service worker
 audio/pa/<app>/         recorded clips, <clip-id>.mp3, plus a generated manifest.json
-public/                 web app manifest and icons
-scripts/                audio manifest generator, precache check
+scripts/                per-app manifests and PNG icons, audio manifest generator, precache check
 docs/ADD-AN-APP.md      how to add an app
 ```
 

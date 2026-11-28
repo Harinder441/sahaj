@@ -6,8 +6,12 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const LANG = 'pa';
 export const AUDIO_EXT = ['.mp3', '.ogg', '.opus', '.m4a', '.webm', '.wav'];
 
-export function readApps() {
+export function readConfig() {
   return JSON.parse(fs.readFileSync(path.join(ROOT, 'apps.json'), 'utf8'));
+}
+
+export function readApps() {
+  return readConfig().apps;
 }
 
 export function writeAudioManifests() {
