@@ -113,7 +113,7 @@ function showStatus() {
   const listed = [...all].filter((c) => pack.listed.has(c)).length;
   const ready = [...all].filter((c) => pack.buffers.has(c)).length;
   const v = speaker.voice;
-  $('#status').innerHTML = `<div><span class="k">Recorded clips:</span> ${listed} / ${all.size} for style ${S.style === 'quarter' ? 'A' : 'B'} in the voice pack · ${ready} loaded on this device${pack.info && pack.info.voice ? ` · voice: ${pack.info.voice}` : ''}</div>
+  $('#status').innerHTML = `<div><span class="k">Recorded clips:</span> ${listed} / ${all.size} for style ${S.style === 'quarter' ? 'A' : 'B'} in the voice pack · ${ready} loaded on this device${pack.info && pack.info.voice ? ` · voice: ${pack.info.voice}${pack.info.synthetic ? ' (synthetic)' : ''}` : ''}</div>
     <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
     <div><span class="k">Route used on the last tap:</span> ${S.lastRoute} · setting: ${speaker.forced}</div>
     <div><span class="k">Screen kept on:</span> ${wakeLockHeld() ? 'yes' : 'no (needs https or localhost, and browser support)'}</div>
@@ -158,12 +158,45 @@ function renderSamples() {
   }).join('');
 }
 
+function silenceMs(buf, fromEnd) {
+  const d = buf.getChannelData(0), n = d.length;
+  let i = 0;
+  while (i < n && Math.abs(d[fromEnd ? n - 1 - i : i]) < 0.003) i++;
+  return (i / buf.sampleRate) * 1000;
+}
+async function selfTest() {
+  const box = document.createElement('div');
+  box.className = 'out noprint'; box.id = 'selftest'; box.textContent = 'Self-test: waiting for the clips…';
+  $('#status').after(box);
+  await pack.loaded;
+  let checked = 0, viaClips = 0;
+  const missing = new Set();
+  for (const style of ['quarter', 'exact']) for (let h = 0; h < 24; h++) for (const m of [0, 5, 15, 30, 40, 45, 59]) {
+    const t = W.sentences(h, m, { style });
+    const ids = [...t.s1.clips, ...t.s2.clips];
+    checked++;
+    ids.filter((id) => !pack.buffers.has(id)).forEach((id) => missing.add(id));
+    if (speaker.routeFor(ids) === 'clips') viaClips++;
+  }
+  const bufs = [...pack.buffers.values()];
+  const lead = bufs.map((b) => silenceMs(b, false)), tail = bufs.map((b) => silenceMs(b, true));
+  const total = bufs.reduce((s, b) => s + b.duration, 0);
+  const r = (x) => Math.round(x * 10) / 10;
+  const result = { checked, viaClips, decoded: bufs.length, listed: pack.listed.size, missing: [...missing],
+    totalSeconds: Math.round(total * 1000) / 1000, leadMaxMs: r(Math.max(...lead)), leadMeanMs: r(lead.reduce((a, b) => a + b, 0) / lead.length),
+    tailMaxMs: r(Math.max(...tail)), tailMeanMs: r(tail.reduce((a, b) => a + b, 0) / tail.length) };
+  box.innerHTML = `<b>Self-test</b> · times checked ${result.checked} (24 hours × :00 :05 :15 :30 :40 :45 :59 × 2 styles) · route "clips" for ${result.viaClips} · clips decoded ${result.decoded} / ${result.listed} · missing ${result.missing.length ? result.missing.join(', ') : 'none'}<br>
+    decoded total ${result.totalSeconds} s · silence below −50 dBFS at the start: max ${result.leadMaxMs} ms, mean ${result.leadMeanMs} ms · at the end: max ${result.tailMaxMs} ms, mean ${result.tailMeanMs} ms`;
+  window.SELFTEST = result;
+}
+
 buildClock();
 if (TEST) {
   const q = new URLSearchParams(location.search), at = /^(\d{1,2}):(\d{2})$/.exec(q.get('at') || '');
   if (at) S.fixed = { h: +at[1] % 24, m: +at[2] % 60 };
   buildTest();
   if (q.has('lit')) { const n = timeNow(); light(W.sentences(n.h, n.m).next, true); }
+  if (q.has('selftest')) selfTest();
 }
 draw();
 setInterval(draw, 1000);

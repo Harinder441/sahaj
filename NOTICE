@@ -1,0 +1,21 @@
+Sahaj: third-party notices
+
+The audio clips in audio/pa/clock/*.mp3 are synthetic speech generated with the models below. They are not
+recordings of a person, and no voice was cloned.
+
+Maya2 Native
+  Maya Research
+  https://huggingface.co/maya-research/maya2-native
+  revision 87a83efdd6551e038246b6b37836a6264713eec3
+  Licensed under the Apache License, Version 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
+  Voice used: "Vaidehi", a built-in synthetic voice persona of the model (not a real person).
+
+Kyutai Mimi audio codec (used inside Maya2 Native to decode audio)
+  Kyutai
+  https://huggingface.co/kyutai/moshiko-pytorch-bf16
+  Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Changes made to the generated audio: tempo slowed to 0.88, leading and trailing silence trimmed, short fades, each
+clip levelled to -20 dBFS speech RMS, encoded as mono 24 kHz 64 kbps mp3. Details in audio/pa/clock/pack.json.

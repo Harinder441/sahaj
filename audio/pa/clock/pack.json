@@ -1,0 +1,21 @@
+{
+  "voice": "Vaidehi",
+  "synthetic": true,
+  "voiceDescription": "built-in named voice of the model: adult female, calm, gentle",
+  "lang": "pa",
+  "model": "maya-research/maya2-native",
+  "modelRevision": "87a83efdd6551e038246b6b37836a6264713eec3",
+  "modelUrl": "https://huggingface.co/maya-research/maya2-native",
+  "modelLicence": "Apache-2.0",
+  "codec": "Kyutai Mimi (kyutai/moshiko-pytorch-bf16, CC-BY-4.0), used inside the model to decode audio",
+  "reference": null,
+  "referenceNote": "no reference clip: a built-in voice of the model, no voice cloning",
+  "runtime": "mlx-audio 0.6.8 on Apple Silicon, lang_code pa, default sampling, 3 takes per clip, take closest to the expected length kept",
+  "processing": "tempo 0.88 (ffmpeg atempo), leading and trailing silence trimmed (10 ms lead, 30 ms tail, 6/12 ms fades), each clip levelled to -20 dBFS speech RMS, peak <= -1.5 dBFS",
+  "format": "mp3, mono, 24 kHz, 64 kbps CBR, LAME gapless header",
+  "clips": 80,
+  "styleAClips": 33,
+  "bytesAll": 470592,
+  "bytesStyleA": 189120,
+  "date": "2026-11-28"
+}

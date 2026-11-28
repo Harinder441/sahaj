@@ -2,6 +2,15 @@ import { siteRoot } from './site.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// clips are fetched once the service worker controls the page, so a first visit downloads each clip once (into its cache)
+const workerReady = (timeoutMs = 30000) => new Promise((resolve) => {
+  const sw = navigator.serviceWorker;
+  if (import.meta.env.DEV || !sw || sw.controller) return resolve();
+  const done = () => { clearTimeout(t); resolve(); };
+  const t = setTimeout(done, timeoutMs);
+  sw.addEventListener('controllerchange', done, { once: true });
+});
+
 export function loadClipPack(app, { lang = 'pa', root = siteRoot() } = {}) {
   const base = new URL(`audio/${lang}/${app}/`, root);
   const pack = { app, listed: new Set(), buffers: new Map(), info: null, ctx: null, loaded: null, onProgress: () => {} };
@@ -17,6 +26,7 @@ export function loadClipPack(app, { lang = 'pa', root = siteRoot() } = {}) {
       const clips = Object.entries(m.clips || {});
       clips.forEach(([id]) => pack.listed.add(id));
       if (!AC || !decoder) return;
+      await workerReady();
       for (const [id, file] of clips) {
         try {
           const r = await fetch(new URL(file, base));
