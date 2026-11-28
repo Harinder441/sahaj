@@ -10,6 +10,23 @@ for (const e of PRECACHE) {
   if (p.endsWith('/index.html')) byPath.set(p.slice(0, -'index.html'.length), e);
 }
 
+// one stalled request must not hold up the whole install
+async function fetchWithRetry(url, tries = 3, timeoutMs = 15000) {
+  for (let i = 1; ; i++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { cache: 'no-cache', signal: ctl.signal });
+      if (res.ok) return res;
+      if (i >= tries) throw new Error(`precache ${url}: ${res.status}`);
+    } catch (err) {
+      if (i >= tries) throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
 async function install() {
   const cache = await caches.open(CACHE);
   const queue = [...PRECACHE];
@@ -19,9 +36,7 @@ async function install() {
       if (await cache.match(key)) continue;
       const same = await caches.match(key);
       if (same) { await cache.put(key, same); continue; }
-      const res = await fetch(new URL(e.url, scope), { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`precache ${e.url}: ${res.status}`);
-      await cache.put(key, res);
+      await cache.put(key, await fetchWithRetry(new URL(e.url, scope)));
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));

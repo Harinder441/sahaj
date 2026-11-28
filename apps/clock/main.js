@@ -120,7 +120,13 @@ function showStatus() {
     <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
     <div><span class="k">Route used on the last tap:</span> ${ROUTE_NAMES[S.lastRoute] || S.lastRoute} · setting: ${speaker.forced}</div>
     <div><span class="k">Screen kept on:</span> ${wakeLockHeld() ? 'yes' : 'no (needs https or localhost, and browser support)'}</div>
-    <div><span class="k">Works offline:</span> ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'yes, saved on this device' : 'not yet (first visit still saving, or the dev server)'}</div>`;
+    <div><span class="k">Works offline:</span> ${offlineState()} · page open ${Math.round(performance.now() / 1000)} s</div>`;
+}
+function offlineState() {
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return 'yes, saved on this device';
+  if (S.reg && S.reg.installing) return 'saving to this device now…';
+  if (S.reg && S.reg.waiting) return 'saved, used from the next open';
+  return 'not yet (no service worker: dev server, or http that is not localhost)';
 }
 function samples() {
   const list = [];
@@ -169,7 +175,7 @@ function silenceMs(buf, fromEnd) {
 }
 async function selfTest() {
   const box = document.createElement('div');
-  window.STEPS = Array.from({ length: 40 }); // learn/check.mjs steps through STEPS, so its last screenshot comes about 11 s in
+  window.STEPS = Array.from({ length: 120 }); // learn/check.mjs steps through STEPS, so its last screenshot comes about 24 s in
   box.className = 'out noprint'; box.id = 'selftest'; box.textContent = 'Self-test: waiting for the clips…';
   $('#status').after(box);
   const early = loadClipPack('clock'), n = timeNow(), t0 = performance.now();
@@ -210,4 +216,5 @@ if (TEST) {
 draw();
 setInterval(draw, 1000);
 keepAwakeWhileOpen(() => showStatus());
-startOffline().then(() => showStatus());
+startOffline().then((reg) => { S.reg = reg; showStatus(); });
+if (TEST) setInterval(showStatus, 1000);
