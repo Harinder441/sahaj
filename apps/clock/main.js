@@ -169,6 +169,7 @@ function silenceMs(buf, fromEnd) {
 }
 async function selfTest() {
   const box = document.createElement('div');
+  window.STEPS = Array.from({ length: 40 }); // learn/check.mjs steps through STEPS, so its last screenshot comes about 11 s in
   box.className = 'out noprint'; box.id = 'selftest'; box.textContent = 'Self-test: waiting for the clips…';
   $('#status').after(box);
   const early = loadClipPack('clock'), n = timeNow(), t0 = performance.now();
