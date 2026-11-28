@@ -7,13 +7,20 @@ than reading: people with Down syndrome or another intellectual disability, and 
 Punjabi than in text. Each app does one thing. There are no menus, no scores, no levels, no wrong answers and nothing to
 read: you tap a picture and a calm voice speaks.
 
+**Try it:** https://sahaj-apps.vercel.app · the clock: https://sahaj-apps.vercel.app/clock/
+
+<p>
+  <img src="docs/screenshot-clock.jpg" width="260" alt="The clock app on a phone at night: a large white analogue clock with numbers 1 to 12, a short red hour hand and a long dark minute hand, on a navy sky with a moon and stars">
+  <img src="docs/screenshot-front.jpg" width="260" alt="The Sahaj front page on a phone: one large clock icon with the Gurmukhi name ਘੜੀ under it, on a cream background">
+</p>
+
 ## Apps
 
 | App | What it does |
 |---|---|
 | ਘੜੀ Clock (`/clock/`) | A big analogue clock on a sky that follows the time of day. Tap anywhere: it says the time now in Punjabi, then the next hour, and lights that hour on the rim. `/clock/?test` is a check page for family and helpers (any time, both wording styles, the voice route in use, a printable table of sample times). |
 
-All Punjabi wording is a draft until a native speaker has checked it.
+The Punjabi wording was checked by a native speaker (28 Nov 2026).
 
 ## Voice
 

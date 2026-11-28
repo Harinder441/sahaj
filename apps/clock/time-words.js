@@ -1,12 +1,12 @@
-// Draft (28 Nov 2026) for the family to correct. A sentence is a list of clip ids; their Gurmukhi joined is what the device voice reads.
+// Checked by a native speaker, 28 Nov 2026. A sentence is a list of clip ids; their Gurmukhi joined is what the device voice reads.
 
 // 'quarter' (proposed): last quarter passed + ਲਗਭਗ, no number above 12 (for a listener who counts to 20). 'exact': H ਵੱਜ ਕੇ M ਮਿੰਟ.
 const STYLE = 'quarter';
 
-// Minutes from which sentence 2 says "X is about to strike" instead of "next it will be X". Draft cut-off.
+// Minutes from which sentence 2 says "X is about to strike" instead of "next it will be X". Checked by a native speaker, 28 Nov 2026.
 const NEAR_FROM = 40;
 
-// 1..59 as said aloud. Draft spellings (plain ਲ, no dot, so phone voices read them).
+// 1..59 as said aloud, checked by a native speaker, 28 Nov 2026 (plain ਲ, no dot, so phone voices read them).
 const NUM = [null,
   ['ਇੱਕ', 'ikk'], ['ਦੋ', 'do'], ['ਤਿੰਨ', 'tinn'], ['ਚਾਰ', 'chaar'], ['ਪੰਜ', 'panj'], ['ਛੇ', 'chhe'],
   ['ਸੱਤ', 'satt'], ['ਅੱਠ', 'atth'], ['ਨੌਂ', 'naun'], ['ਦਸ', 'das'], ['ਗਿਆਰਾਂ', 'gyaaraan'], ['ਬਾਰਾਂ', 'baaraan'],
@@ -56,7 +56,7 @@ clip('vajange', 'ਵੱਜਣਗੇ', 'vajjange', 'will strike (plural)', 'next 
 clip('vajan_wala_hai', 'ਵੱਜਣ ਵਾਲਾ ਹੈ', 'vajjan vaalaa hai', 'is about to strike (singular)', 'next hour');
 clip('vajan_wale_han', 'ਵੱਜਣ ਵਾਲੇ ਹਨ', 'vajjan vaale han', 'are about to strike (plural)', 'next hour');
 
-// Draft boundaries: morning 4:00-11:59, afternoon 12:00-15:59, evening 16:00-19:59, night 20:00-3:59.
+// Boundaries, checked by a native speaker, 28 Nov 2026: morning 4:00-11:59, afternoon 12:00-15:59, evening 16:00-19:59, night 20:00-3:59.
 function partOfDay(h24) {
   if (h24 >= 4 && h24 < 12) return 'savere';
   if (h24 >= 12 && h24 < 16) return 'dupahir';
@@ -114,4 +114,4 @@ function sentences(h24, m, opts) {
   return { s1, s2, next, hour12: h, pod, near, digits: `${h}:${pad(m)}`, h24: `${pad(h24)}:${pad(m)}` };
 }
 
-export const TimeWords = { NEAR_FROM, STYLE, CLIPS, sentences, partOfDay, DRAFT: true };
+export const TimeWords = { NEAR_FROM, STYLE, CLIPS, sentences, partOfDay };

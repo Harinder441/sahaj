@@ -62,7 +62,6 @@ body.test { overflow: auto; background: #0f1115; color: #e6e8ee; color-scheme: d
 }
 #panel h1 { font-size: 20px; margin: 0 0 4px; }
 #panel h2 { font-size: 16px; margin: 22px 0 8px; color: #aeb6c8; }
-.draft { background: #3a2a10; color: #ffd98a; border: 1px solid #6b4d16; padding: 8px 12px; border-radius: 8px; margin: 8px 0 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
 .row label { max-width: 100%; } #panel select { max-width: 100%; }
 #panel input, #panel select, #panel button { font: inherit; color: #e6e8ee; background: #1a1e27; border: 1px solid #343b4b; border-radius: 8px; padding: 6px 10px; }
