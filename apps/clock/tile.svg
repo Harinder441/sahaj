@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc8ff"/><stop offset="1" stop-color="#dff2ff"/></linearGradient></defs>
+  <rect width="400" height="400" rx="64" fill="url(#sky)"/>
+  <circle cx="330" cy="70" r="38" fill="#ffd23f"/>
+  <circle cx="200" cy="210" r="150" fill="#fffdf6" stroke="#1d2433" stroke-width="12"/>
+  <g fill="#1d2433">
+    <circle cx="200" cy="84" r="9"/><circle cx="326" cy="210" r="9"/><circle cx="200" cy="336" r="9"/><circle cx="74" cy="210" r="9"/>
+    <circle cx="263" cy="101" r="6"/><circle cx="309" cy="147" r="6"/><circle cx="309" cy="273" r="6"/><circle cx="263" cy="319" r="6"/>
+    <circle cx="137" cy="319" r="6"/><circle cx="91" cy="273" r="6"/><circle cx="91" cy="147" r="6"/><circle cx="137" cy="101" r="6"/>
+  </g>
+  <line x1="200" y1="210" x2="200" y2="112" stroke="#1d2433" stroke-width="12" stroke-linecap="round"/>
+  <line x1="200" y1="210" x2="262" y2="246" stroke="#d2463c" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="200" cy="210" r="14" fill="#1d2433"/>
+</svg>

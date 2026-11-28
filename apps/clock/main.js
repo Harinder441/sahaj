@@ -1,0 +1,171 @@
+import { TimeWords as W } from './time-words.js';
+import { loadClipPack } from '../../shared/clip-player.js';
+import { createSpeaker } from '../../shared/speaker.js';
+import { keepAwake, keepAwakeWhileOpen, wakeLockHeld } from '../../shared/wake-lock.js';
+import { startOffline } from '../../shared/offline.js';
+
+const TEST = new URLSearchParams(location.search).has('test');
+const S = { busy: false, fixed: null, nearFrom: W.NEAR_FROM, style: W.STYLE, lastRoute: '-' };
+const $ = (s) => document.querySelector(s);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+if (TEST) document.body.classList.add('test');
+
+function buildClock() {
+  const NS = 'http://www.w3.org/2000/svg';
+  let s = `<svg viewBox="0 0 400 400" xmlns="${NS}" aria-hidden="true">
+    <circle cx="200" cy="200" r="192" fill="var(--face)" stroke="var(--ink)" stroke-width="10"/>`;
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    const a = i * 6 * Math.PI / 180;
+    s += `<line x1="${200 + 178 * Math.sin(a)}" y1="${200 - 178 * Math.cos(a)}" x2="${200 + 184 * Math.sin(a)}" y2="${200 - 184 * Math.cos(a)}" stroke="#9aa2b4" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  for (let h = 1; h <= 12; h++) {
+    const a = h * 30 * Math.PI / 180, x = 200 + 146 * Math.sin(a), y = 200 - 146 * Math.cos(a);
+    s += `<g class="rimnum" id="num${h}"><circle class="glow" cx="${x}" cy="${y}" r="30"/><text class="num" x="${x}" y="${y + 2}">${h}</text></g>`;
+  }
+  s += `<line id="hh" x1="200" y1="214" x2="200" y2="118" stroke="var(--hour)" stroke-width="16" stroke-linecap="round"/>
+    <line id="mh" x1="200" y1="222" x2="200" y2="84" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="200" cy="200" r="13" fill="var(--ink)"/><circle cx="200" cy="200" r="5" fill="var(--face)"/></svg>`;
+  $('#clock').innerHTML = s;
+  let st = '';
+  for (let i = 0; i < 40; i++) st += `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 70}%;opacity:${0.4 + (i % 5) / 8}"></i>`;
+  $('#stars').innerHTML = st;
+}
+function timeNow() {
+  if (S.fixed) return { h: S.fixed.h, m: S.fixed.m, s: 0 };
+  const d = new Date();
+  return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds() };
+}
+const SKY = { savere: 'morning', dupahir: 'afternoon', sham: 'evening', raat: 'night' };
+function draw() {
+  const t = timeNow();
+  $('#hh').setAttribute('transform', `rotate(${((t.h % 12) + t.m / 60) * 30} 200 200)`);
+  $('#mh').setAttribute('transform', `rotate(${(t.m + t.s / 60) * 6} 200 200)`);
+  const sky = SKY[W.partOfDay(t.h)];
+  if (!document.body.classList.contains(sky)) {
+    document.body.classList.remove('morning', 'afternoon', 'evening', 'night');
+    document.body.classList.add(sky);
+  }
+  if (TEST) showNow();
+}
+function light(h, on) {
+  for (let i = 1; i <= 12; i++) document.getElementById('num' + i).classList.toggle('lit', on && i === h);
+}
+
+function caption(sent, show) {
+  const c = $('#cap');
+  c.querySelector('.g').textContent = sent ? sent.gur : '';
+  c.querySelector('.r').textContent = sent ? sent.roman : '';
+  c.querySelector('.e').textContent = sent ? sent.en : '';
+  c.classList.toggle('on', !!(sent && show));
+}
+const pack = loadClipPack('clock');
+const speaker = createSpeaker({ pack, caption, onChange: () => setTimeout(showStatus) });
+pack.onProgress = () => showStatus();
+pack.loaded.then(() => showStatus());
+const said = (s) => ({ ...s, text: s.gur });
+
+async function speakPair() {
+  const now = timeNow();
+  const t = W.sentences(now.h, now.m, { nearFrom: S.nearFrom, style: S.style });
+  const route = speaker.routeFor([...t.s1.clips, ...t.s2.clips]);
+  S.lastRoute = route; showStatus();
+  if (route !== 'clips') speaker.cancel();
+  await speaker.say(said(t.s1), route, { alwaysCaption: TEST });
+  await wait(650);
+  light(t.next, true);
+  await speaker.say(said(t.s2), route, { alwaysCaption: TEST });
+  await wait(1200);
+  light(t.next, false);
+  caption(null, false);
+}
+
+function ripple(e) {
+  const r = document.createElement('div');
+  r.className = 'ripple'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+  $('#stage').appendChild(r); setTimeout(() => r.remove(), 800);
+  const c = $('#clock'); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 180);
+}
+$('#stage').addEventListener('pointerdown', ripple);
+$('#stage').addEventListener('click', start); // click carries user activation for audio on Android
+function start() {
+  speaker.unlock();
+  keepAwake();
+  if (S.busy) return;
+  S.busy = true;
+  speakPair().catch(() => {}).finally(() => { S.busy = false; light(0, false); });
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+function sentHtml(s) { return `<div class="g">${s.gur}</div><div class="r">${s.roman}</div><div class="e">${s.en}</div>`; }
+function showNow() {
+  const n = timeNow();
+  const t = W.sentences(n.h, n.m, { nearFrom: S.nearFrom, style: S.style });
+  const key = `${t.h24}|${S.nearFrom}|${S.style}`;
+  if (showNow.key === key) return; showNow.key = key;
+  $('#now').innerHTML = `<div class="k">${S.fixed ? 'Set time' : 'Live time'} ${t.h24} · on the clock ${t.digits} · next hour ${t.next} lights up during sentence 2 · style ${S.style === 'quarter' ? 'A quarter words' : 'B exact minutes'}</div>
+    <p>${sentHtml(t.s1)}<code>${t.s1.clips.join(' + ')}</code></p><p>${sentHtml(t.s2)}<code>${t.s2.clips.join(' + ')}</code></p>`;
+}
+function showStatus() {
+  if (!TEST) return;
+  const all = new Set();
+  for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m++) { const t = W.sentences(h, m, { style: S.style }); t.s1.clips.forEach((c) => all.add(c)); t.s2.clips.forEach((c) => all.add(c)); }
+  const listed = [...all].filter((c) => pack.listed.has(c)).length;
+  const ready = [...all].filter((c) => pack.buffers.has(c)).length;
+  const v = speaker.voice;
+  $('#status').innerHTML = `<div><span class="k">Recorded clips:</span> ${listed} / ${all.size} for style ${S.style === 'quarter' ? 'A' : 'B'} in the voice pack · ${ready} loaded on this device${pack.info && pack.info.voice ? ` · voice: ${pack.info.voice}` : ''}</div>
+    <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
+    <div><span class="k">Route used on the last tap:</span> ${S.lastRoute} · setting: ${speaker.forced}</div>
+    <div><span class="k">Screen kept on:</span> ${wakeLockHeld() ? 'yes' : 'no (needs https or localhost, and browser support)'}</div>
+    <div><span class="k">Works offline:</span> ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'yes, saved on this device' : 'not yet (first visit still saving, or the dev server)'}</div>`;
+}
+function samples() {
+  const list = [];
+  for (let h = 0; h < 24; h++) list.push([h, 0]);
+  for (const h of [0, 1, 2, 3, 7, 12, 13, 14]) for (const m of [15, 30, 45]) list.push([h, m]);
+  for (const h of [13, 18]) for (const m of [1, 5, 40, 59]) list.push([h, m]);
+  for (const [h, m] of [[3, 59], [11, 59], [15, 59], [19, 59], [23, 59], [9, 39], [9, 20]]) list.push([h, m]);
+  const seen = new Set();
+  return list.filter(([h, m]) => { const k = h * 60 + m; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => a[0] * 60 + a[1] - (b[0] * 60 + b[1]));
+}
+function buildTest() {
+  const sel = $('#near');
+  for (const m of [30, 35, 40, 45, 50]) sel.insertAdjacentHTML('beforeend', `<option value="${m}" ${m === S.nearFrom ? 'selected' : ''}>:${m}</option>`);
+  sel.onchange = () => { S.nearFrom = +sel.value; renderSamples(); showNow.key = ''; draw(); };
+  $('#style').value = S.style;
+  $('#style').onchange = (e) => { S.style = e.target.value; showNow.key = ''; draw(); showStatus(); };
+  $('#route').onchange = (e) => { speaker.forced = e.target.value; showStatus(); };
+  const n = timeNow(); $('#tt').value = `${pad(n.h)}:${pad(n.m)}`;
+  $('#setT').onclick = () => { const [h, m] = $('#tt').value.split(':').map(Number); if (!isNaN(h)) { S.fixed = { h, m }; draw(); } };
+  $('#liveT').onclick = () => { S.fixed = null; draw(); };
+  $('#speakT').onclick = () => { $('#setT').onclick(); start(); };
+  renderSamples();
+  $('#samples').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-t]'); if (!b) return;
+    const [h, m] = b.dataset.t.split(':').map(Number);
+    S.fixed = { h, m }; $('#tt').value = b.dataset.t; draw(); start();
+  });
+  showStatus();
+}
+function renderSamples() {
+  $('#samples').innerHTML = samples().map(([h, m]) => {
+    const t = W.sentences(h, m, { nearFrom: S.nearFrom, style: 'quarter' });
+    const b = W.sentences(h, m, { nearFrom: S.nearFrom, style: 'exact' });
+    const label = h === 12 && m === 0 ? ' noon' : h === 0 && m === 0 ? ' midnight' : '';
+    return `<tr><td><b>${t.h24}</b><br><span class="k">${t.digits}${label}</span></td><td>${sentHtml(t.s1)}</td><td>${sentHtml(b.s1)}</td><td>${sentHtml(t.s2)}</td>
+      <td class="noprint"><button data-t="${pad(h)}:${pad(m)}" title="Set this time and say it">▶</button></td><td class="fix"></td></tr>`;
+  }).join('');
+}
+
+buildClock();
+if (TEST) {
+  const q = new URLSearchParams(location.search), at = /^(\d{1,2}):(\d{2})$/.exec(q.get('at') || '');
+  if (at) S.fixed = { h: +at[1] % 24, m: +at[2] % 60 };
+  buildTest();
+  if (q.has('lit')) { const n = timeNow(); light(W.sentences(n.h, n.m).next, true); }
+}
+draw();
+setInterval(draw, 1000);
+keepAwakeWhileOpen(() => showStatus());
+startOffline().then(() => showStatus());

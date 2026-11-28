@@ -1,0 +1,18 @@
+{
+  "name": "sahaj",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Small Punjabi apps for adults with Down syndrome. Offline, voice first.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/check-precache.mjs",
+    "preview": "vite preview",
+    "audio": "node scripts/audio-manifest.mjs",
+    "verify": "node apps/clock/dev/verify-words.mjs",
+    "check": "npm run verify && npm run build"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

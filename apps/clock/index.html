@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pa" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2433">
+<title>ਘੜੀ</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="./clock.css">
+</head>
+<body class="morning">
+<p class="sr">ਘੜੀ · Clock. Tap anywhere on the screen to hear the time in Punjabi, then the next hour.</p>
+
+<div id="stage" aria-label="Clock: tap anywhere to hear the time">
+  <div id="sky"><div id="stars"></div><div id="sun" class="body-sky"></div><div id="moon" class="body-sky"></div></div>
+  <div id="clock"></div>
+  <div id="cap"><div class="g"></div><div class="r"></div><div class="e"></div></div>
+</div>
+
+<div id="panel">
+  <h1>Clock check page</h1>
+  <div class="draft">All Punjabi on this page is a <b>draft</b> (28 Nov 2026) for the family to correct. Print this page or go through the table, mark fixes in the last column.</div>
+  <div class="row noprint">
+    <label>Time <input type="time" id="tt" step="60"></label>
+    <button id="setT">Set</button><button id="liveT">Live</button>
+    <button id="speakT">▶ Say both sentences</button>
+  </div>
+  <div class="row noprint">
+    <label>Sentence 1 style <select id="style">
+      <option value="quarter">A · quarter words, no minute numbers (proposed)</option>
+      <option value="exact">B · exact minutes (ਵੱਜ ਕੇ M ਮਿੰਟ)</option>
+    </select></label>
+  </div>
+  <div class="row noprint">
+    <label>"About to strike" from minute <select id="near"></select></label>
+    <label>Voice route <select id="route">
+      <option value="auto">auto (clips → pa-IN voice → caption)</option>
+      <option value="clips">recorded clips only</option>
+      <option value="voice">pa-IN voice only</option>
+      <option value="caption">caption only</option>
+    </select></label>
+  </div>
+  <div class="out" id="now"></div>
+  <div class="out noprint" id="status"></div>
+
+  <h2>Sample times for the family</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Time</th><th>Sentence 1 · A quarter words (proposed)</th><th>Sentence 1 · B exact minutes</th><th>Sentence 2 · the next hour</th><th class="noprint"></th><th>Fix</th></tr></thead>
+    <tbody id="samples"></tbody>
+  </table></div>
+  <p class="k">Rules: quarter words on :15 / :30 / :45 (ਸਵਾ, ਸਾਢੇ, ਪੌਣੇ, ਡੇਢ, ਢਾਈ, and ਪੌਣਾ ਇੱਕ for 12:45). Other minutes: A says the last quarter passed and adds ਲਗਭਗ (7:53 → ਲਗਭਗ ਪੌਣੇ ਅੱਠ), so no number above 12 is spoken; B says "X ਵੱਜ ਕੇ Y ਮਿੰਟ". part of day morning 4–11, afternoon 12–15, evening 16–19, night 20–3. Clip list: apps/clock/CLIPS.md.</p>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
