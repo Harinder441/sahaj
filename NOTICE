@@ -11,6 +11,12 @@ Maya2 Native
   https://www.apache.org/licenses/LICENSE-2.0
   Voice used: "Vaidehi", a built-in synthetic voice persona of the model (not a real person).
 
+Qwen3-1.7B-Base (the language-model backbone of Maya2 Native)
+  Qwen team
+  https://huggingface.co/Qwen/Qwen3-1.7B-Base
+  Licensed under the Apache License, Version 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
+
 Kyutai Mimi audio codec (used inside Maya2 Native to decode audio)
   Kyutai
   https://huggingface.co/kyutai/moshiko-pytorch-bf16

@@ -39,7 +39,8 @@ recording.
   uses the device's own Punjabi voice (`pa-IN`), and if the device has none, it shows the sentence as large text for
   whoever is sitting alongside.
 - **Screen stays on** while an app is open, where the browser allows it.
-- **No accounts, no tracking, no calls to any other site.**
+- **No accounts, no tracking; the app itself calls no other site.** The fallback voice is the phone's own, and on
+  some phones it may use the phone's speech service.
 
 ## Run it
 
@@ -68,7 +69,7 @@ apps/icon.svg           the Sahaj icon
 apps/<app>/             one folder per app: index.html, main.js, icon.svg
 apps.json               site name and the list of apps (names, colours)
 shared/                 used by every app: clip player, voice fallback, offline, screen lock, service worker
-audio/pa/<app>/         recorded clips, <clip-id>.mp3, plus a generated manifest.json
+audio/pa/<app>/         voice clips, <clip-id>.mp3, plus a generated manifest.json
 scripts/                per-app manifests and PNG icons, audio manifest generator, precache check
 docs/ADD-AN-APP.md      how to add an app
 ```

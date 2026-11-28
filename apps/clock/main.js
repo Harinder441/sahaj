@@ -64,7 +64,7 @@ const speaker = createSpeaker({ pack, caption, onChange: () => setTimeout(showSt
 pack.onProgress = () => showStatus();
 pack.loaded.then(() => showStatus());
 const said = (s) => ({ ...s, text: s.gur });
-const ROUTE_NAMES = { clips: 'recorded clips', voice: 'device Punjabi voice', caption: 'caption only (no sound)', '-': 'no tap yet' };
+const ROUTE_NAMES = { clips: 'voice clips', voice: 'device Punjabi voice', caption: 'caption only (no sound)', '-': 'no tap yet' };
 
 async function speakPair() {
   const now = timeNow();
@@ -116,7 +116,7 @@ function showStatus() {
   const listed = [...all].filter((c) => pack.listed.has(c)).length;
   const ready = [...all].filter((c) => pack.buffers.has(c)).length;
   const v = speaker.voice;
-  $('#status').innerHTML = `<div><span class="k">Recorded clips:</span> ${listed} / ${all.size} for style ${S.style === 'quarter' ? 'A' : 'B'} in the voice pack · ${ready} loaded on this device${pack.info && pack.info.voice ? ` · voice: ${pack.info.voice}${pack.info.synthetic ? ' (synthetic)' : ''}` : ''}</div>
+  $('#status').innerHTML = `<div><span class="k">Voice clips:</span> ${listed} / ${all.size} for style ${S.style === 'quarter' ? 'A' : 'B'} in the voice pack · ${ready} loaded on this device${pack.info && pack.info.voice ? ` · voice: ${pack.info.voice}${pack.info.synthetic ? ' (synthetic)' : ''}` : ''}</div>
     <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
     <div><span class="k">Route used on the last tap:</span> ${ROUTE_NAMES[S.lastRoute] || S.lastRoute} · setting: ${speaker.forced}</div>
     <div><span class="k">Screen kept on:</span> ${wakeLockHeld() ? 'yes' : 'no (needs https or localhost, and browser support)'}</div>
@@ -175,7 +175,7 @@ function silenceMs(buf, fromEnd) {
 }
 async function selfTest() {
   const box = document.createElement('div');
-  window.STEPS = Array.from({ length: 300 }); // learn/check.mjs steps through STEPS, so its last screenshot comes about 50 s in
+  window.STEPS = Array.from({ length: 300 }); // headless checkers step through STEPS, so their last screenshot comes about 50 s in
   box.className = 'out noprint'; box.id = 'selftest'; box.textContent = 'Self-test: waiting for the clips…';
   $('#status').after(box);
   const early = loadClipPack('clock'), n = timeNow(), t0 = performance.now();

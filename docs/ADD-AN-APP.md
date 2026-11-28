@@ -40,7 +40,7 @@ keepAwakeWhileOpen();
 startOffline();                                         // needed: an app opened from its own home-screen icon registers offline mode itself
 ```
 
-A sentence is a list of clip ids plus its Gurmukhi text. `routeFor` picks recorded clips when every clip has loaded,
+A sentence is a list of clip ids plus its Gurmukhi text. `routeFor` picks the voice clips when every clip has loaded,
 else the device's Punjabi voice, else a caption, so a tap is never silent.
 
 ## 2. The entry: `apps.json`
