@@ -123,8 +123,8 @@ function showStatus() {
     <div><span class="k">Works offline:</span> ${offlineState()} · page open ${Math.round(performance.now() / 1000)} s</div>`;
 }
 function offlineState() {
-  if (navigator.serviceWorker && navigator.serviceWorker.controller) return 'yes, saved on this device';
-  if (S.reg && S.reg.installing) return 'saving to this device now…';
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return `yes, saved on this device (${S.saved || '…'} files)`;
+  if (S.reg && S.reg.installing) return `saving to this device now… ${S.saved || 0} files saved`;
   if (S.reg && S.reg.waiting) return 'saved, used from the next open';
   return 'not yet (no service worker: dev server, or http that is not localhost)';
 }
@@ -175,13 +175,14 @@ function silenceMs(buf, fromEnd) {
 }
 async function selfTest() {
   const box = document.createElement('div');
-  window.STEPS = Array.from({ length: 120 }); // learn/check.mjs steps through STEPS, so its last screenshot comes about 24 s in
+  window.STEPS = Array.from({ length: 300 }); // learn/check.mjs steps through STEPS, so its last screenshot comes about 50 s in
   box.className = 'out noprint'; box.id = 'selftest'; box.textContent = 'Self-test: waiting for the clips…';
   $('#status').after(box);
   const early = loadClipPack('clock'), n = timeNow(), t0 = performance.now();
   const earlyIds = [...W.sentences(n.h, n.m).s1.clips, ...W.sentences(n.h, n.m).s2.clips];
   await early.ensure(earlyIds);
   const earlyTap = { ms: Math.round(performance.now() - t0), ready: early.has(earlyIds), clips: earlyIds.length };
+  box.textContent = `Self-test: tap at page open: its ${earlyTap.clips} clips ${earlyTap.ready ? 'ready' : 'NOT ready'} after ${earlyTap.ms} ms · waiting for all clips…`;
   await pack.loaded;
   let checked = 0, viaClips = 0;
   const missing = new Set();
@@ -217,4 +218,10 @@ draw();
 setInterval(draw, 1000);
 keepAwakeWhileOpen(() => showStatus());
 startOffline().then((reg) => { S.reg = reg; showStatus(); });
-if (TEST) setInterval(showStatus, 1000);
+async function countSaved() {
+  if (!window.caches) return;
+  let n = 0;
+  for (const k of await caches.keys()) if (k.startsWith('sahaj-')) n = Math.max(n, (await (await caches.open(k)).keys()).length);
+  S.saved = n;
+}
+if (TEST) setInterval(() => { countSaved().catch(() => {}); showStatus(); }, 1000);
