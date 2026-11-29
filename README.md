@@ -39,9 +39,14 @@ recording.
 - **One site, one URL, each app installs on its own.** The front page lists every app with its icon and name; each app
   lives at `<site>/<app>/` with its own title, icon and web manifest. Open an app, then "Add to Home screen", and it
   gets its own icon and name and opens straight into that app.
-- **Offline after one visit.** A service worker saves every page, script and audio clip on the first visit. After that
-  the site opens with no network. A new version downloads in the background and is used from the next time the site is
-  opened, never in the middle of use.
+- **Offline after one visit.** A service worker saves every page, script and audio clip on the first visit (about
+  0.5 MB). It is ready when the small mark in the top corner turns into a green disc with a tick; while it saves, the
+  mark is a blue ring that fills up, and a grey dashed ring means the save did not finish yet and will be tried again.
+  After that the site opens with no network. Every saved file is checked against the build, so a new release during a
+  save never leaves a mix of two versions. A new version downloads in the background (the mark is half filled) and is
+  used from the next time the site is opened, never in the middle of use. The mark takes no taps.
+  **iPhone:** an app added to the Home Screen keeps its own storage, so open it once from the Home Screen icon while
+  online and wait for the green mark.
 - **Voice first, never silent.** A sentence is a row of short audio clips. If a clip has not loaded yet, the app
   uses the device's own Punjabi voice (`pa-IN`), and if the device has none, it shows the sentence as large text for
   whoever is sitting alongside.

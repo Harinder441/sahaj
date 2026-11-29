@@ -2,7 +2,7 @@ import { TimeWords as W } from './time-words.js';
 import { loadClipPack } from '../../shared/clip-player.js';
 import { createSpeaker } from '../../shared/speaker.js';
 import { keepAwake, keepAwakeWhileOpen, wakeLockHeld } from '../../shared/wake-lock.js';
-import { startOffline } from '../../shared/offline.js';
+import { startOffline, watchOffline } from '../../shared/offline.js';
 
 const TEST = new URLSearchParams(location.search).has('test');
 const S = { busy: false, fixed: null, nearFrom: W.NEAR_FROM, style: W.STYLE, lastRoute: '-' };
@@ -145,9 +145,15 @@ function showStatus() {
     <div><span class="k">Works offline:</span> ${offlineState()} · page open ${Math.round(performance.now() / 1000)} s</div>`;
 }
 function offlineState() {
-  if (navigator.serviceWorker && navigator.serviceWorker.controller) return `yes, saved on this device (${S.saved || '…'} files)`;
-  if (S.reg && S.reg.installing) return `saving to this device now… ${S.saved || 0} files saved`;
-  if (S.reg && S.reg.waiting) return 'saved, used from the next open';
+  const o = S.off || { kind: 'off' };
+  const files = o.total ? `${o.done} / ${o.total} files` : '';
+  const ver = o.version ? `, version ${o.version}` : '';
+  const err = o.error ? ` · last error: ${o.error}` : '';
+  const tries = o.tries ? ` · retries ${o.tries} of 5` : '';
+  if (o.kind === 'saved') return `yes, saved on this device (${files || 'checking files'}${ver})${err}${tries}`;
+  if (o.kind === 'downloading' || o.kind === 'checking') return `saving to this device now… ${files || 'starting'}${ver}`;
+  if (o.kind === 'updating') return `yes (this version) · saving a new version… ${files}${ver}; used from the next open`;
+  if (o.kind === 'failed') return `not yet: the save did not finish, will try again${err}${tries}`;
   return 'not yet (no service worker: dev server, or http that is not localhost)';
 }
 function samples() {
@@ -241,11 +247,6 @@ if (TEST) {
 draw();
 setInterval(draw, 1000);
 keepAwakeWhileOpen(() => showStatus());
-startOffline().then((reg) => { S.reg = reg; showStatus(); });
-async function countSaved() {
-  if (!window.caches) return;
-  let n = 0;
-  for (const k of await caches.keys()) if (k.startsWith('sahaj-')) n = Math.max(n, (await (await caches.open(k)).keys()).length);
-  S.saved = n;
-}
-if (TEST) setInterval(() => { countSaved().catch(() => {}); showStatus(); }, 1000);
+watchOffline((o) => { S.off = o; showStatus(); });
+startOffline();
+if (TEST) setInterval(showStatus, 1000);

@@ -37,7 +37,7 @@ document.body.addEventListener('click', async () => {
   await speaker.say(sentence, speaker.routeFor(sentence.clips));
 });
 keepAwakeWhileOpen();
-startOffline();                                         // needed: an app opened from its own home-screen icon registers offline mode itself
+startOffline();                                         // needed: an app opened from its own home-screen icon registers offline mode itself; it also shows the offline mark in the top corner
 ```
 
 A sentence is a list of clip ids plus its Gurmukhi text. `routeFor` picks the voice clips when every clip has loaded,
