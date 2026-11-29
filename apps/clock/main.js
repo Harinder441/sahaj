@@ -51,7 +51,11 @@ function draw() {
   if (TEST) showNow();
 }
 function light(nums, on) {
-  for (let i = 1; i <= 12; i++) document.getElementById('num' + i).classList.toggle('lit', on && nums.includes(i));
+  for (let i = 1; i <= 12; i++) {
+    const el = document.getElementById('num' + i);
+    el.classList.toggle('lit', on && nums.includes(i));
+    el.classList.toggle('soft', on && nums.includes(i) && i !== nums[0]);
+  }
 }
 // 'time': the preview hour hand sits where a real hour hand would be at that time; 'number': it points straight at the lit hour number.
 const PREVIEW_HOUR_AT = 'time';
