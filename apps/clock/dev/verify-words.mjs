@@ -11,6 +11,26 @@ const STYLES = ['quarter', 'exact'];
 const used = new Map(); // id -> { quarter: minutes, exact: minutes }
 const per = Object.fromEntries(STYLES.map((st) => [st, { minutes: 0, sentences: 0, s1: new Set(), s2: new Set(), positions: new Set(), clips: new Set() }]));
 const cutoffs = [35, 40, 45, 50];
+const audioDir = path.resolve(dir, '../../audio/pa/clock');
+const audio = new Set(fs.readdirSync(audioDir).filter((f) => /\.(mp3|ogg|opus|wav|m4a)$/.test(f)).map((f) => f.replace(/\.[^.]+$/, '')));
+const outsideAudio = new Set();
+
+// Reference rules for style A, written out as tables rather than reusing the app's arithmetic.
+const BUCKET = (m) => (m <= 7 ? [0, 0] : m <= 22 ? [0, 15] : m <= 37 ? [0, 30] : m <= 52 ? [0, 45] : [1, 0]);
+const POD_AT = (h24) => (h24 >= 4 && h24 <= 11 ? 'savere' : h24 >= 12 && h24 <= 15 ? 'dupahir' : h24 >= 16 && h24 <= 19 ? 'sham' : 'raat');
+const MARK = { 0: 12, 15: 3, 30: 6, 45: 9 };
+const h12 = (h24) => h24 % 12 || 12;
+function readQuarter(clips) {
+  const num = clips.map((c) => /^n(\d\d)$/.exec(c)).filter(Boolean).map((x) => +x[1]);
+  if (num.length > 1) return null;
+  if (clips.includes('dedh')) return { h: 1, q: 30, named: 1, singular: true };
+  if (clips.includes('dhai')) return { h: 2, q: 30, named: 2, singular: false };
+  if (clips.includes('sava')) return { h: num[0], q: 15, named: num[0], singular: num[0] === 1 };
+  if (clips.includes('sadhe')) return { h: num[0], q: 30, named: num[0], singular: false };
+  if (clips.includes('paune') || clips.includes('pauna')) return { h: num[0] === 1 ? 12 : num[0] - 1, q: 45, named: num[0], singular: num[0] === 1, pauna: clips.includes('pauna') };
+  return { h: num[0], q: 0, named: num[0], singular: num[0] === 1 };
+}
+const rulesA = { onQuarter: 0, withLagbhag: 0, buckets: { ':00': 0, ':15': 0, ':30': 0, ':45': 0 }, oneLight: 0, twoLights: 0, s2Singular: 0 };
 
 for (const style of STYLES) for (const nearFrom of cutoffs) {
   for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m++) {
@@ -20,6 +40,7 @@ for (const style of STYLES) for (const nearFrom of cutoffs) {
       if (!s || !s.clips.length) fail.push(`${tag}: empty sentence`);
       for (const id of s.clips) {
         if (!W.CLIPS[id]) fail.push(`${tag}: unknown clip ${id}`);
+        if (!audio.has(id)) { outsideAudio.add(id); fail.push(`${tag}: clip ${id} has no audio file`); }
         if (nearFrom === W.NEAR_FROM) { const u = used.get(id) || { quarter: 0, exact: 0 }; u[style]++; used.set(id, u); per[style].clips.add(id); }
         if (style === 'quarter' && /^n(1[3-9]|[2-5]\d)$/.test(id)) fail.push(`${tag}: number above 12 in quarter style (${id})`);
       }
@@ -31,9 +52,33 @@ for (const style of STYLES) for (const nearFrom of cutoffs) {
     if (t.s1.clips.includes('vajia_hai') !== sing) fail.push(`${tag}: s1 agreement ${t.s1.gur}`);
     if (t.s1.clips.includes('vaje_han') && sing) fail.push(`${tag}: s1 plural on singular ${t.s1.gur}`);
     if (/_da$/.test(t.s1.clips[1]) !== sing) fail.push(`${tag}: part-of-day agreement ${t.s1.gur}`);
-    const nextOne = t.next === 1;
-    if (t.s2.clips.some((c) => c === 'vajega' || c === 'vajan_wala_hai') !== nextOne) fail.push(`${tag}: s2 agreement ${t.s2.gur}`);
-    if (t.s2.near !== (m >= nearFrom)) fail.push(`${tag}: cut-off`);
+    const s2one = t.s2.clips.includes('n01') && !t.s2.clips.includes('paune');
+    const s2sing = s2one || t.s2.clips.includes('dedh');
+    if (t.s2.clips.some((c) => c === 'vajega' || c === 'vajan_wala_hai') !== s2sing) fail.push(`${tag}: s2 agreement ${t.s2.gur}`);
+    if (t.s2.clips.some((c) => c === 'vajange' || c === 'vajan_wale_han') === s2sing) fail.push(`${tag}: s2 plural on singular ${t.s2.gur}`);
+    if (style === 'exact' && t.s2.near !== (m >= nearFrom)) fail.push(`${tag}: cut-off`);
+    if (style === 'exact' && (t.lit.length !== 1 || t.lit[0] !== t.next || t.preview)) fail.push(`${tag}: exact style lights only the next hour`);
+    if (style === 'quarter') {
+      const [carry, rq] = BUCKET(m);
+      const rh24 = (h + carry) % 24;
+      const nTotal = (rh24 * 60 + rq + 15) % 1440, nh24 = Math.floor(nTotal / 60), nq = nTotal % 60;
+      const a = readQuarter(t.s1.clips), b = readQuarter(t.s2.clips);
+      if (!a || a.h !== h12(rh24) || a.q !== rq) fail.push(`${tag}: s1 should be ${h12(rh24)}:${rq} ${t.s1.gur}`);
+      if (t.s1.clips.includes('lagbhag') !== (m % 15 !== 0)) fail.push(`${tag}: ਲਗਭਗ ${t.s1.gur}`);
+      if (t.s1.clips[1] !== POD_AT(rh24) + (a && a.singular ? '_da' : '_de')) fail.push(`${tag}: part of day of the rounded time ${t.s1.gur}`);
+      if (a && a.q === 45 && a.pauna !== (a.named === 1)) fail.push(`${tag}: ਪੌਣਾ only before one ${t.s1.gur}`);
+      if (t.s2.clips[0] !== 'agge' || !/^vaj(ega|ange)$/.test(t.s2.clips.at(-1)) || t.s2.near) fail.push(`${tag}: s2 form ${t.s2.gur}`);
+      if (!b || b.h !== h12(nh24) || b.q !== nq) fail.push(`${tag}: s2 should be ${h12(nh24)}:${nq} ${t.s2.gur}`);
+      const lit = b ? [...new Set([b.named, MARK[nq]])] : [];
+      if (JSON.stringify(t.lit) !== JSON.stringify(lit)) fail.push(`${tag}: lit ${t.lit} should be ${lit}`);
+      if (!t.preview || t.preview.h !== nh24 || t.preview.m !== nq || t.preview.mark !== MARK[nq] || (b && t.preview.hour !== b.named)) fail.push(`${tag}: preview hands`);
+      if (nearFrom === W.NEAR_FROM) {
+        if (m % 15 === 0) rulesA.onQuarter++; if (t.s1.clips.includes('lagbhag')) rulesA.withLagbhag++;
+        rulesA.buckets[':' + String(rq).padStart(2, '0')]++;
+        if (t.lit.length === 1) rulesA.oneLight++; else rulesA.twoLights++;
+        if (s2sing) rulesA.s2Singular++;
+      }
+    }
     if (t.s1.clips.includes('n01') && m === 1 && !t.s1.clips.includes('mint_hoia_hai') && t.s1.clips.includes('vaj_ke')) fail.push(`${tag}: one minute`);
     if (nearFrom === W.NEAR_FROM) {
       const p = per[style];
@@ -90,6 +135,9 @@ console.log(JSON.stringify({
   styles: Object.fromEntries(STYLES.map((st) => [st, {
     minutesChecked: per[st].minutes, clockPositions: per[st].positions.size, sentences: per[st].sentences,
     distinctSentence1: per[st].s1.size, distinctSentence2: per[st].s2.size, clipsUsed: per[st].clips.size }])),
+  styleARules: rulesA,
+  audioFiles: audio.size,
+  clipsWithoutAudio: [...outsideAudio],
   clipsUsedBothStyles: usedIds.length,
   clipsDefinedButUnused: unusedDefined,
   clipsListedInClipsMd: listed.size,

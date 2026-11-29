@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="./clock.css">
 </head>
 <body class="morning">
-<p class="sr">ਘੜੀ · Clock. Tap anywhere on the screen to hear the time in Punjabi, then the next hour.</p>
+<p class="sr">ਘੜੀ · Clock. Tap anywhere on the screen to hear the time in Punjabi, then the next quarter hour.</p>
 
 <div id="stage" aria-label="Clock: tap anywhere to hear the time">
   <div id="sky"><div id="stars"></div><div id="sun" class="body-sky"></div><div id="moon" class="body-sky"></div></div>
@@ -29,7 +29,7 @@
     </select></label>
   </div>
   <div class="row noprint">
-    <label>"About to strike" from minute <select id="near"></select></label>
+    <label>Style B: "about to strike" from minute <select id="near"></select></label>
     <label>Voice route <select id="route">
       <option value="auto">auto (clips → pa-IN voice → caption)</option>
       <option value="clips">voice clips only</option>
@@ -42,10 +42,10 @@
 
   <h2>Sample times for the family</h2>
   <div class="tw"><table>
-    <thead><tr><th>Time</th><th>Sentence 1 · A quarter words (proposed)</th><th>Sentence 1 · B exact minutes</th><th>Sentence 2 · the next hour</th><th class="noprint"></th><th>Fix</th></tr></thead>
+    <thead><tr><th>Time</th><th>Sentence 1 · A quarter words (proposed)</th><th>Sentence 2 · A the next quarter</th><th>Sentence 1 · B exact minutes</th><th>Sentence 2 · B the next hour</th><th class="noprint"></th><th>Fix</th></tr></thead>
     <tbody id="samples"></tbody>
   </table></div>
-  <p class="k">Rules: quarter words on :15 / :30 / :45 (ਸਵਾ, ਸਾਢੇ, ਪੌਣੇ, ਡੇਢ, ਢਾਈ, and ਪੌਣਾ ਇੱਕ for 12:45). Other minutes: A says the last quarter passed and adds ਲਗਭਗ (7:53 → ਲਗਭਗ ਪੌਣੇ ਅੱਠ), so no number above 12 is spoken; B says "X ਵੱਜ ਕੇ Y ਮਿੰਟ". part of day morning 4–11, afternoon 12–15, evening 16–19, night 20–3. Clip list: apps/clock/CLIPS.md.</p>
+  <p class="k">Rules: quarter words on :15 / :30 / :45 (ਸਵਾ, ਸਾਢੇ, ਪੌਣੇ, ਡੇਢ, ਢਾਈ, and ਪੌਣਾ ਇੱਕ for 12:45). A rounds to the nearest quarter (:53–:07 the hour, :08–:22 ਸਵਾ, :23–:37 half past, :38–:52 ਪੌਣੇ) and adds ਲਗਭਗ when the minute is not on the quarter (9:29 → ਲਗਭਗ ਸਾਢੇ ਨੌਂ), so no number above 12 is spoken; part of day and singular follow the rounded time. A's sentence 2 names the next quarter (after ਸਵਾ ਦਸ → ਅੱਗੇ ਸਾਢੇ ਦਸ ਵੱਜਣਗੇ); while it plays, the hour it names and the minute hand's number (12, 3, 6 or 9) light up and light hands show that time. B says "X ਵੱਜ ਕੇ Y ਮਿੰਟ", then the next hour. Part of day: morning 4–11, afternoon 12–15, evening 16–19, night 20–3. Clip list: apps/clock/CLIPS.md.</p>
 </div>
 
 <script type="module" src="./main.js"></script>

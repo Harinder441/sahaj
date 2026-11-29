@@ -23,7 +23,9 @@ function buildClock() {
     const a = h * 30 * Math.PI / 180, x = 200 + 146 * Math.sin(a), y = 200 - 146 * Math.cos(a);
     s += `<g class="rimnum" id="num${h}"><circle class="glow" cx="${x}" cy="${y}" r="30"/><text class="num" x="${x}" y="${y + 2}">${h}</text></g>`;
   }
-  s += `<line id="hh" x1="200" y1="214" x2="200" y2="118" stroke="var(--hour)" stroke-width="16" stroke-linecap="round"/>
+  s += `<g id="preview"><line id="ph" x1="200" y1="214" x2="200" y2="118" stroke="var(--hour)" stroke-width="16" stroke-linecap="round" stroke-dasharray="14 12"/>
+    <line id="pm" x1="200" y1="222" x2="200" y2="84" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-dasharray="12 12"/></g>
+    <line id="hh" x1="200" y1="214" x2="200" y2="118" stroke="var(--hour)" stroke-width="16" stroke-linecap="round"/>
     <line id="mh" x1="200" y1="222" x2="200" y2="84" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
     <circle cx="200" cy="200" r="13" fill="var(--ink)"/><circle cx="200" cy="200" r="5" fill="var(--face)"/></svg>`;
   $('#clock').innerHTML = s;
@@ -48,9 +50,21 @@ function draw() {
   }
   if (TEST) showNow();
 }
-function light(h, on) {
-  for (let i = 1; i <= 12; i++) document.getElementById('num' + i).classList.toggle('lit', on && i === h);
+function light(nums, on) {
+  for (let i = 1; i <= 12; i++) document.getElementById('num' + i).classList.toggle('lit', on && nums.includes(i));
 }
+// 'time': the preview hour hand sits where a real hour hand would be at that time; 'number': it points straight at the lit hour number.
+const PREVIEW_HOUR_AT = 'time';
+function preview(p, on) {
+  const g = $('#preview');
+  if (on && p) {
+    const hourAngle = PREVIEW_HOUR_AT === 'time' ? ((p.h % 12) + p.m / 60) * 30 : p.hour * 30;
+    $('#ph').setAttribute('transform', `rotate(${hourAngle} 200 200)`);
+    $('#pm').setAttribute('transform', `rotate(${p.m * 6} 200 200)`);
+  }
+  g.classList.toggle('on', !!(on && p));
+}
+function showNext(t, on) { light(t ? t.lit : [], on); preview(t && t.preview, on); }
 
 function caption(sent, show) {
   const c = $('#cap');
@@ -76,10 +90,10 @@ async function speakPair() {
   if (route !== 'clips') speaker.cancel();
   S.lastRoute = await speaker.say(said(t.s1), route, { alwaysCaption: TEST }); showStatus();
   await wait(650);
-  light(t.next, true);
+  showNext(t, true);
   await speaker.say(said(t.s2), route, { alwaysCaption: TEST });
   await wait(1200);
-  light(t.next, false);
+  showNext(t, false);
   caption(null, false);
 }
 
@@ -96,7 +110,7 @@ function start() {
   keepAwake();
   if (S.busy) return;
   S.busy = true;
-  speakPair().catch(() => {}).finally(() => { S.busy = false; light(0, false); });
+  speakPair().catch(() => {}).finally(() => { S.busy = false; showNext(null, false); });
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -106,8 +120,12 @@ function showNow() {
   const t = W.sentences(n.h, n.m, { nearFrom: S.nearFrom, style: S.style });
   const key = `${t.h24}|${S.nearFrom}|${S.style}`;
   if (showNow.key === key) return; showNow.key = key;
-  $('#now').innerHTML = `<div class="k">${S.fixed ? 'Set time' : 'Live time'} ${t.h24} · on the clock ${t.digits} · next hour ${t.next} lights up during sentence 2 · style ${S.style === 'quarter' ? 'A quarter words' : 'B exact minutes'}</div>
+  $('#now').innerHTML = `<div class="k">${S.fixed ? 'Set time' : 'Live time'} ${t.h24} · on the clock ${t.digits} · during sentence 2 ${litText(t)} · style ${S.style === 'quarter' ? 'A quarter words' : 'B exact minutes'}</div>
     <p>${sentHtml(t.s1)}<code>${t.s1.clips.join(' + ')}</code></p><p>${sentHtml(t.s2)}<code>${t.s2.clips.join(' + ')}</code></p>`;
+}
+function litText(t) {
+  const nums = t.lit.length > 1 ? `numbers ${t.lit.join(' and ')} light up` : `number ${t.lit[0]} lights up`;
+  return t.preview ? `${nums}, light hands show ${t.preview.h % 12 || 12}:${pad(t.preview.m)}` : nums;
 }
 function showStatus() {
   if (!TEST) return;
@@ -133,7 +151,8 @@ function samples() {
   for (let h = 0; h < 24; h++) list.push([h, 0]);
   for (const h of [0, 1, 2, 3, 7, 12, 13, 14]) for (const m of [15, 30, 45]) list.push([h, m]);
   for (const h of [13, 18]) for (const m of [1, 5, 40, 59]) list.push([h, m]);
-  for (const [h, m] of [[3, 59], [11, 59], [15, 59], [19, 59], [23, 59], [9, 39], [9, 20]]) list.push([h, m]);
+  for (const [h, m] of [[3, 59], [11, 59], [15, 59], [19, 59], [23, 59], [9, 39], [9, 20], [9, 29], [10, 20], [10, 40], [11, 53], [12, 50], [12, 53]]) list.push([h, m]);
+  for (const m of [7, 8, 22, 23, 37, 38, 52, 53]) list.push([13, m]);
   const seen = new Set();
   return list.filter(([h, m]) => { const k = h * 60 + m; if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => a[0] * 60 + a[1] - (b[0] * 60 + b[1]));
@@ -142,8 +161,9 @@ function buildTest() {
   const sel = $('#near');
   for (const m of [30, 35, 40, 45, 50]) sel.insertAdjacentHTML('beforeend', `<option value="${m}" ${m === S.nearFrom ? 'selected' : ''}>:${m}</option>`);
   sel.onchange = () => { S.nearFrom = +sel.value; renderSamples(); showNow.key = ''; draw(); };
-  $('#style').value = S.style;
-  $('#style').onchange = (e) => { S.style = e.target.value; showNow.key = ''; draw(); showStatus(); };
+  const nearShown = () => { sel.closest('label').hidden = S.style === 'quarter'; };
+  $('#style').value = S.style; nearShown();
+  $('#style').onchange = (e) => { S.style = e.target.value; nearShown(); showNow.key = ''; draw(); showStatus(); };
   $('#route').onchange = (e) => { speaker.forced = e.target.value; showStatus(); };
   const n = timeNow(); $('#tt').value = `${pad(n.h)}:${pad(n.m)}`;
   $('#setT').onclick = () => { const [h, m] = $('#tt').value.split(':').map(Number); if (!isNaN(h)) { S.fixed = { h, m }; draw(); } };
@@ -162,7 +182,7 @@ function renderSamples() {
     const t = W.sentences(h, m, { nearFrom: S.nearFrom, style: 'quarter' });
     const b = W.sentences(h, m, { nearFrom: S.nearFrom, style: 'exact' });
     const label = h === 12 && m === 0 ? ' noon' : h === 0 && m === 0 ? ' midnight' : '';
-    return `<tr><td><b>${t.h24}</b><br><span class="k">${t.digits}${label}</span></td><td>${sentHtml(t.s1)}</td><td>${sentHtml(b.s1)}</td><td>${sentHtml(t.s2)}</td>
+    return `<tr><td><b>${t.h24}</b><br><span class="k">${t.digits}${label}</span></td><td>${sentHtml(t.s1)}</td><td>${sentHtml(t.s2)}<span class="k">lit: ${t.lit.join(' + ')}</span></td><td>${sentHtml(b.s1)}</td><td>${sentHtml(b.s2)}</td>
       <td class="noprint"><button data-t="${pad(h)}:${pad(m)}" title="Set this time and say it">▶</button></td><td class="fix"></td></tr>`;
   }).join('');
 }
@@ -186,7 +206,7 @@ async function selfTest() {
   await pack.loaded;
   let checked = 0, viaClips = 0;
   const missing = new Set();
-  for (const style of ['quarter', 'exact']) for (let h = 0; h < 24; h++) for (const m of [0, 5, 15, 30, 40, 45, 59]) {
+  for (const style of ['quarter', 'exact']) for (let h = 0; h < 24; h++) for (const m of [0, 5, 8, 15, 23, 30, 38, 40, 45, 53, 59]) {
     const t = W.sentences(h, m, { style });
     const ids = [...t.s1.clips, ...t.s2.clips];
     checked++;
@@ -200,7 +220,7 @@ async function selfTest() {
   const result = { checked, viaClips, decoded: bufs.length, listed: pack.listed.size, missing: [...missing],
     totalSeconds: Math.round(total * 1000) / 1000, leadMaxMs: r(Math.max(...lead)), leadMeanMs: r(lead.reduce((a, b) => a + b, 0) / lead.length),
     tailMaxMs: r(Math.max(...tail)), tailMeanMs: r(tail.reduce((a, b) => a + b, 0) / tail.length), earlyTap };
-  box.innerHTML = `<b>Self-test</b> · times checked ${result.checked} (24 hours × :00 :05 :15 :30 :40 :45 :59 × 2 styles) · route "clips" for ${result.viaClips} · clips decoded ${result.decoded} / ${result.listed} · missing ${result.missing.length ? result.missing.join(', ') : 'none'}<br>
+  box.innerHTML = `<b>Self-test</b> · times checked ${result.checked} (24 hours × :00 :05 :08 :15 :23 :30 :38 :40 :45 :53 :59 × 2 styles) · route "clips" for ${result.viaClips} · clips decoded ${result.decoded} / ${result.listed} · missing ${result.missing.length ? result.missing.join(', ') : 'none'}<br>
     decoded total ${result.totalSeconds} s · silence below −50 dBFS at the start: max ${result.leadMaxMs} ms, mean ${result.leadMeanMs} ms · at the end: max ${result.tailMaxMs} ms, mean ${result.tailMeanMs} ms<br>
     tap at page open (before the clips were saved): its ${earlyTap.clips} clips ${earlyTap.ready ? 'ready' : 'NOT ready'} after ${earlyTap.ms} ms (wait limit 3000 ms)`;
   window.SELFTEST = result;
@@ -211,7 +231,7 @@ if (TEST) {
   const q = new URLSearchParams(location.search), at = /^(\d{1,2}):(\d{2})$/.exec(q.get('at') || '');
   if (at) S.fixed = { h: +at[1] % 24, m: +at[2] % 60 };
   buildTest();
-  if (q.has('lit')) { const n = timeNow(); light(W.sentences(n.h, n.m).next, true); }
+  if (q.has('lit')) { const n = timeNow(); showNext(W.sentences(n.h, n.m, { style: S.style }), true); }
   if (q.has('selftest')) selfTest();
 }
 draw();

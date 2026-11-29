@@ -18,7 +18,7 @@ read: you tap a picture and a calm voice speaks.
 
 | App | What it does |
 |---|---|
-| ਘੜੀ Clock (`/clock/`) | A big analogue clock on a sky that follows the time of day. Tap anywhere: it says the time now in Punjabi, then the next hour, and lights that hour on the rim. `/clock/?test` is a check page for family and helpers (any time, both wording styles, the voice route in use, a printable table of sample times). |
+| ਘੜੀ Clock (`/clock/`) | A big analogue clock on a sky that follows the time of day. Tap anywhere: it says the time now in Punjabi to the nearest quarter ("about half past nine"), then the next quarter ("next it will be quarter to ten"); while it says that, it lights the two numbers of that time on the rim and shows it with two light hands. `/clock/?test` is a check page for family and helpers (any time, both wording styles, the voice route in use, a printable table of sample times). |
 
 The Punjabi wording was checked by a native speaker (28 Nov 2026).
 

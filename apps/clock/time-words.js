@@ -1,9 +1,9 @@
 // Checked by a native speaker, 28 Nov 2026. A sentence is a list of clip ids; their Gurmukhi joined is what the device voice reads.
 
-// 'quarter' (proposed): last quarter passed + ਲਗਭਗ, no number above 12 (for a listener who counts to 20). 'exact': H ਵੱਜ ਕੇ M ਮਿੰਟ.
+// 'quarter': nearest quarter + ਲਗਭਗ, then the next quarter; no number above 12 (for a listener who counts to 20). 'exact': H ਵੱਜ ਕੇ M ਮਿੰਟ, then the next hour.
 const STYLE = 'quarter';
 
-// Minutes from which sentence 2 says "X is about to strike" instead of "next it will be X". Checked by a native speaker, 28 Nov 2026.
+// Exact style only: minutes from which sentence 2 says "X is about to strike" instead of "next it will be X". Checked by a native speaker, 28 Nov 2026.
 const NEAR_FROM = 40;
 
 // 1..59 as said aloud, checked by a native speaker, 28 Nov 2026 (plain ਲ, no dot, so phone voices read them).
@@ -70,40 +70,36 @@ const build = (ids) => ({
   roman: ids.map((id) => CLIPS[id].roman).join(' '),
 });
 
-// h24 0..23, m 0..59 → { s1, s2, next, pod, digits }
+// A time on a quarter (h 1..12, q 0/15/30/45) as words: the hour number it names, its clips, singular or plural.
+function quarterWords(h, q) {
+  if (q === 0) return { hour: h, core: [n(h)], singular: h === 1, en: `${h} o'clock` };
+  if (q === 15) return { hour: h, core: ['sava', n(h)], singular: h === 1, en: `quarter past ${h}` };
+  if (q === 30) {
+    if (h === 1) return { hour: 1, core: ['dedh'], singular: true, en: 'half past 1 (dedh)' };
+    if (h === 2) return { hour: 2, core: ['dhai'], singular: false, en: 'half past 2 (dhaai)' };
+    return { hour: h, core: ['sadhe', n(h)], singular: false, en: `half past ${h}` };
+  }
+  const nx = (h % 12) + 1;
+  return { hour: nx, core: [nx === 1 ? 'pauna' : 'paune', n(nx)], singular: nx === 1, en: `quarter to ${nx}` };
+}
+
+// Where the minute hand points at each quarter.
+const QUARTER_MARK = { 0: 12, 15: 3, 30: 6, 45: 9 };
+
+// h24 0..23, m 0..59 → { s1, s2, next, lit, preview, pod, digits }
 function sentences(h24, m, opts) {
   const nearFrom = (opts && opts.nearFrom) || NEAR_FROM;
   const style = (opts && opts.style) || STYLE;
-  const h0 = h24 % 12 || 12;
-  const next = (h0 % 12) + 1;
+  if (style === 'quarter') return quarterSentences(h24, m);
+  const h = h24 % 12 || 12;
+  const next = (h % 12) + 1;
   const pod = partOfDay(h24);
-  const podEn = POD[pod][2];
-  // quarter style rounds down (7:53 → about quarter to 8), so it never names an hour that has not struck
-  const h = h0;
-  let mq = m, about = false;
-  if (style === 'quarter') { mq = Math.floor(m / 15) * 15; about = mq !== m; }
-  let core, singular, en;
-  let vajKe = false;
-  if (mq === 0) { core = [n(h)]; singular = h === 1; en = `${h} o'clock`; }
-  else if (mq === 15) { core = ['sava', n(h)]; singular = h === 1; en = `quarter past ${h}`; }
-  else if (mq === 30) {
-    if (h === 1) { core = ['dedh']; singular = true; en = 'half past 1 (dedh)'; }
-    else if (h === 2) { core = ['dhai']; singular = false; en = 'half past 2 (dhaai)'; }
-    else { core = ['sadhe', n(h)]; singular = false; en = `half past ${h}`; }
-  } else if (mq === 45) {
-    const nx = (h % 12) + 1;
-    if (nx === 1) { core = ['pauna', n(1)]; singular = true; }
-    else { core = ['paune', n(nx)]; singular = false; }
-    en = `quarter to ${nx}`;
-  } else {
-    vajKe = true;
-    core = [n(h), 'vaj_ke', n(m)];
-    en = `${m} minute${m === 1 ? '' : 's'} past ${h}`;
-  }
-  const ending = vajKe ? (m === 1 ? 'mint_hoia_hai' : 'mint_hoe_han') : (singular ? 'vajia_hai' : 'vaje_han');
-  const podClip = pod + (!vajKe && singular ? '_da' : '_de');
-  const s1 = build(['hun', podClip, ...(about ? ['lagbhag'] : []), ...core, ending]);
-  s1.en = `Now it is ${about ? 'about ' : ''}${en}, ${podEn}.`;
+  let w, vajKe = false;
+  if (m % 15 === 0) w = quarterWords(h, m);
+  else { vajKe = true; w = { core: [n(h), 'vaj_ke', n(m)], en: `${m} minute${m === 1 ? '' : 's'} past ${h}` }; }
+  const ending = vajKe ? (m === 1 ? 'mint_hoia_hai' : 'mint_hoe_han') : (w.singular ? 'vajia_hai' : 'vaje_han');
+  const s1 = build(['hun', pod + (!vajKe && w.singular ? '_da' : '_de'), ...w.core, ending]);
+  s1.en = `Now it is ${w.en}, ${POD[pod][2]}.`;
 
   const near = m >= nearFrom;
   const one = next === 1;
@@ -111,7 +107,28 @@ function sentences(h24, m, opts) {
                         : ['agge', n(next), one ? 'vajega' : 'vajange']);
   s2.en = near ? `It is about to be ${next} o'clock.` : `Next it will be ${next} o'clock.`;
   s2.near = near;
-  return { s1, s2, next, hour12: h, pod, near, digits: `${h}:${pad(m)}`, h24: `${pad(h24)}:${pad(m)}` };
+  return { s1, s2, next, lit: [next], preview: null, hour12: h, pod, near, digits: `${h}:${pad(m)}`, h24: `${pad(h24)}:${pad(m)}` };
+}
+
+// Sentence 1 rounds to the nearest quarter (:53 to :07 the hour, :08 to :22 ਸਵਾ, :23 to :37 half, :38 to :52 ਪੌਣੇ) with ਲਗਭਗ off the quarter; sentence 2 names the quarter after it.
+function quarterSentences(h24, m) {
+  const r = (Math.round((h24 * 60 + m) / 15) * 15) % 1440;
+  const rh24 = Math.floor(r / 60), rq = r % 60;
+  const about = r !== h24 * 60 + m;
+  const pod = partOfDay(rh24);
+  const w = quarterWords(rh24 % 12 || 12, rq);
+  const s1 = build(['hun', pod + (w.singular ? '_da' : '_de'), ...(about ? ['lagbhag'] : []), ...w.core, w.singular ? 'vajia_hai' : 'vaje_han']);
+  s1.en = `Now it is ${about ? 'about ' : ''}${w.en}, ${POD[pod][2]}.`;
+
+  const nr = (r + 15) % 1440;
+  const nh24 = Math.floor(nr / 60), nq = nr % 60;
+  const nw = quarterWords(nh24 % 12 || 12, nq);
+  const s2 = build(['agge', ...nw.core, nw.singular ? 'vajega' : 'vajange']);
+  s2.en = `Next it will be ${nw.en}.`;
+  s2.near = false;
+  const lit = [...new Set([nw.hour, QUARTER_MARK[nq]])];
+  return { s1, s2, next: nw.hour, lit, preview: { h: nh24, m: nq, hour: nw.hour, mark: QUARTER_MARK[nq] }, rounded: { h: rh24, m: rq },
+    hour12: h24 % 12 || 12, pod, near: false, digits: `${h24 % 12 || 12}:${pad(m)}`, h24: `${pad(h24)}:${pad(m)}` };
 }
 
 export const TimeWords = { NEAR_FROM, STYLE, CLIPS, sentences, partOfDay };
