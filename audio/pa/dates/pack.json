@@ -13,9 +13,9 @@
   "runtime": "mlx-audio 0.6.8 on Apple Silicon, lang_code pa, default sampling, 3 takes per clip, take closest to the median length of its 3 takes kept",
   "processing": "tempo 0.88 (ffmpeg atempo), leading and trailing silence trimmed (10 ms lead, 30 ms tail, 6/12 ms fades), each clip levelled to -20 dBFS speech RMS, peak <= -1.5 dBFS",
   "format": "mp3, mono, 24 kHz, 64 kbps CBR, LAME gapless header",
-  "clips": 98,
+  "clips": 114,
   "clipsFromClock": 30,
   "clipsFromClockNote": "the number words and ਲਗਭਗ are copies of the same files in audio/pa/clock/ (made 2026-11-28), so every app says them in the same way",
-  "bytesAll": 643392,
+  "bytesAll": 803136,
   "date": "2026-12-12"
 }

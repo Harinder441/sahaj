@@ -37,6 +37,19 @@ export function cleanFamily(list) {
     .map((f) => ({ rel: f.rel, occ: f.occ, md: f.md, icon: ICONS.includes(f.icon) ? f.icon : OCCASIONS.find((o) => o[0] === f.occ)[5] }));
 }
 
+// A setup link's hash, "#add=mummy.birthday.12-10,papa.birthday.11-02", becomes family entries; bad ones are dropped.
+export function parseAdd(hash) {
+  const m = /^#?add=(.*)$/.exec(hash || '');
+  if (!m) return [];
+  return cleanFamily(decodeURIComponent(m[1]).split(',').map((s) => { const [rel, occ, md] = s.trim().split('.'); return { rel, occ, md }; }));
+}
+
+export function mergeFamily(family, add) {
+  const key = (f) => `${f.rel}.${f.occ}.${f.md}`;
+  const have = new Set(family.map(key));
+  return [...family, ...add.filter((f) => !have.has(key(f)) && have.add(key(f)))];
+}
+
 const list = (x) => (Array.isArray(x) ? x : []);
 export const cleanSettings = (s) => ({ ...s, festivals: list(s.festivals), nationalOff: list(s.nationalOff), family: cleanFamily(s.family) });
 

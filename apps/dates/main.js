@@ -1,5 +1,5 @@
 import { DateWords, WEEKDAYS, MONTHS, RELATIONS, OCCASIONS, ICONS, LABELS, nameOf, nameText, todayLines, eventLines, allFestivals, relation, occasion } from './date-words.js';
-import { DEFAULTS, cleanSettings, localIso, isIso, parts, events, shown, festivalList, when, cleanFamily, nextOn, daysBetween } from './dates-logic.js';
+import { DEFAULTS, cleanSettings, localIso, isIso, parts, events, shown, festivalList, when, cleanFamily, nextOn, daysBetween, parseAdd, mergeFamily } from './dates-logic.js';
 import { FESTIVALS, NATIONAL } from './festivals.js';
 import { createTalk } from '../../shared/talk.js';
 import { loadSettings, saveSettings } from '../../shared/settings.js';
@@ -170,6 +170,18 @@ function buildTest() {
 }
 
 if (TEST) buildTest();
+const linkAdd = TEST ? parseAdd(location.hash) : [];
+if (linkAdd.length) {
+  const before = S.settings.family.length;
+  S.settings.family = mergeFamily(S.settings.family, linkAdd);
+  const added = S.settings.family.length - before;
+  const saved = save();
+  history.replaceState(null, '', location.pathname + location.search);
+  const box = document.createElement('div');
+  box.className = 'out'; box.id = 'added';
+  box.textContent = saved ? `Added ${added} family dates from the link (${linkAdd.length - added} were already there). They are saved on this phone only.` : 'Could not save on this phone.';
+  $('#panel h1').after(box);
+}
 if (TEST && q.has('selftest')) clipSelfTest(talk, DateWords.all(), $('#status'));
 refresh();
 keepAwakeWhileOpen();

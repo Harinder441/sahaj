@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysBetween, nextOn, isIso, parts, events, shown, festivalList, when, cleanFamily, cleanSettings, DOTS_UP_TO } from '../dates-logic.js';
+import { daysBetween, nextOn, isIso, parts, events, shown, festivalList, when, cleanFamily, cleanSettings, DOTS_UP_TO, parseAdd, mergeFamily } from '../dates-logic.js';
 import { FESTIVALS, NATIONAL } from '../festivals.js';
 import { DateWords, RELATIONS, OCCASIONS, todayLines, eventLines, nameText } from '../date-words.js';
 
@@ -70,7 +70,7 @@ test('sample walk day: a ticked festival 3 days off and a family date 25 days of
   const top = shown(events('2027-01-10', s));
   assert.deepEqual(top.map((e) => [e.id.split('-')[0], e.days]), [['lohri_2027', 3], ['republic', 16], ['fam', 25]]);
   assert.equal(eventLines(top[0]).map((l) => l.text).join(' '), 'ਲੋਹੜੀ ਤਿੰਨ ਦਿਨਾਂ ਬਾਅਦ ਹੈ। ਤਿੰਨ ਰਾਤਾਂ ਸੌਂ ਕੇ।');
-  assert.equal(eventLines(top[2]).map((l) => l.text).join(' '), 'ਮੰਮੀ ਦਾ ਜਨਮਦਿਨ ਲਗਭਗ ਇੱਕ ਮਹੀਨੇ ਬਾਅਦ ਹੈ।');
+  assert.equal(eventLines(top[2]).map((l) => l.text).join(' '), 'ਮੰਮੀ ਦਾ ਬਰਥਡੇ ਲਗਭਗ ਇੱਕ ਮਹੀਨੇ ਬਾਅਦ ਹੈ।');
 });
 
 test('what she hears: today, and every kind of distance', () => {
@@ -86,13 +86,21 @@ test('what she hears: today, and every kind of distance', () => {
   }
 });
 
+test('setup link: relation, occasion and day only; bad entries and repeats dropped', () => {
+  const add = parseAdd('#add=mummy.birthday.12-10,papa.birthday.11-02,x.birthday.01-01,veer.birthday.02-30,self.birthday.02-01');
+  assert.deepEqual(add.map((f) => `${f.rel}.${f.occ}.${f.md}.${f.icon}`), ['mummy.birthday.12-10.🎂', 'papa.birthday.11-02.🎂', 'self.birthday.02-01.🎂']);
+  assert.deepEqual(parseAdd(''), []);
+  assert.deepEqual(parseAdd('#other'), []);
+  assert.equal(mergeFamily(add, parseAdd('#add=mummy.birthday.12-10,mummy_papa.anniversary.12-15')).length, 4);
+});
+
 test('family dates: relation words only, both occasions, and her own', () => {
   for (const [rel] of RELATIONS) for (const [occ] of OCCASIONS) {
     const t = nameText({ rel, occ });
     assert.ok(t && !/undefined/.test(t), `${rel} ${occ}`);
   }
-  assert.equal(nameText({ rel: 'mummy_papa', occ: 'anniversary' }), 'ਮੰਮੀ ਪਾਪਾ ਦੀ ਵਰ੍ਹੇਗੰਢ');
-  assert.equal(nameText({ rel: 'self', occ: 'birthday' }), 'ਤੁਹਾਡਾ ਜਨਮਦਿਨ');
+  assert.equal(nameText({ rel: 'mummy_papa', occ: 'anniversary' }), 'ਮੰਮੀ ਪਾਪਾ ਦੀ ਐਨੀਵਰਸਰੀ');
+  assert.equal(nameText({ rel: 'self', occ: 'birthday' }), 'ਤੁਹਾਡਾ ਬਰਥਡੇ');
   assert.deepEqual(cleanFamily([{ name: 'x', md: '01-01' }, { rel: 'veer', occ: 'birthday', md: '02-30' }, { rel: 'veer', occ: 'birthday', md: '02-29' }, null]).length, 1);
   assert.deepEqual(cleanFamily([{ rel: 'renamed', occ: 'birthday', md: '01-01' }, { rel: 'veer', occ: 'gone', md: '01-01' }]), [], 'a saved id that no longer exists is dropped');
   assert.equal(cleanFamily([{ rel: 'veer', occ: 'anniversary', md: '01-01', icon: '<img>' }])[0].icon, '💍');
@@ -111,7 +119,7 @@ test('saved festivals or nationalOff that are not lists are read as empty', () =
 });
 
 test('martyrdom days are spoken quietly, festivals with joy', () => {
-  assert.deepEqual(FESTIVALS.filter((f) => f.solemn).map((f) => f.id), ['tegh_bahadur_2026', 'jor_mela_2026', 'arjan_dev_2027']);
+  assert.deepEqual(FESTIVALS.filter((f) => f.solemn).map((f) => f.id), ['tegh_bahadur_2026', 'jor_mela_2026', 'arjan_dev_2027', 'tegh_bahadur_2027', 'jor_mela_2027']);
   const arjan = { festival: FESTIVALS.find((x) => x.id === 'arjan_dev_2027'), days: 0 };
   assert.equal(eventLines(arjan)[0].text, 'ਅੱਜ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਹੈ।');
   assert.equal(eventLines(arjan)[0].en, 'Today is Guru Arjan Dev Ji martyrdom day.');
@@ -120,7 +128,7 @@ test('martyrdom days are spoken quietly, festivals with joy', () => {
 
 test('festival data: one year, each with a source, national days fixed', () => {
   for (const f of FESTIVALS) {
-    assert.ok(isIso(f.date) && f.date >= '2026-12-01' && f.date <= '2027-11-30', f.id);
+    assert.ok(isIso(f.date) && f.date >= '2026-12-01' && f.date <= '2027-12-31', f.id);
     assert.ok(f.source && f.gur && f.roman && f.en && f.icon, f.id);
     assert.ok(DateWords.CLIPS[`f_${f.id.replace(/_\d{4}$/, '')}`]);
   }

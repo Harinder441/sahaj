@@ -8,7 +8,7 @@ export const RELATIONS = [
   ['self', 'ਤੁਹਾਡਾ', 'tuhaadaa', 'your (own)'],
 ];
 export const OCCASIONS = [
-  ['birthday', 'ਜਨਮਦਿਨ', 'janamdin', 'birthday', 'm', '🎂'],
-  ['anniversary', 'ਵਰ੍ਹੇਗੰਢ', 'varhegandh', 'wedding anniversary', 'f', '💍'],
+  ['birthday', 'ਬਰਥਡੇ', 'birthday', 'birthday', 'm', '🎂'],
+  ['anniversary', 'ਐਨੀਵਰਸਰੀ', 'anniversary', 'wedding anniversary', 'f', '💍'],
 ];
 export const ICONS = ['🎂', '💍', '🙏', '🏠', '🌸'];

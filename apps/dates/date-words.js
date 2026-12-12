@@ -85,13 +85,13 @@ export function eventLines(e) {
 
 export const allFestivals = () => sentence(['saare_tiuhaar'], 'All the festivals.');
 
-// Every sentence the app can say: each day of a leap year, and every name at every distance up to a year.
+// Every sentence the app can say: each day of a leap year, and every name up to 400 days off (festivals run to Dec 2027).
 function all() {
   const out = [allFestivals()];
   for (let t = Date.UTC(2028, 0, 1); t < Date.UTC(2029, 0, 1); t += 86400000) out.push(...todayLines(new Date(t).toISOString().slice(0, 10)));
   const names = [...NATIONAL, ...FESTIVALS].map((festival) => ({ festival }));
   for (const [rel] of RELATIONS) for (const [occ] of OCCASIONS) names.push({ rel, occ });
-  for (const e of names) for (let days = 0; days <= 366; days++) out.push(...eventLines({ ...e, days }));
+  for (const e of names) for (let days = 0; days <= 400; days++) out.push(...eventLines({ ...e, days }));
   return out;
 }
 
