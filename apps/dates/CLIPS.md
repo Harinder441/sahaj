@@ -38,10 +38,10 @@ To use a family recording instead, save it as `audio/pa/dates/<id>.mp3` with the
 | `w0` | ਐਤਵਾਰ | aitvaar | Sunday | 1 | new |
 | `w1` | ਸੋਮਵਾਰ | somvaar | Monday | 1 | new |
 | `w2` | ਮੰਗਲਵਾਰ | mangalvaar | Tuesday | 1 | new |
-| `w3` | ਬੁੱਧਵਾਰ | buddhvaar | Wednesday | 1 | new |
+| `w3` | ਬੁੱਧਵਾਰ | budhvaar | Wednesday | 1 | new |
 | `w4` | ਵੀਰਵਾਰ | veervaar | Thursday | 1 | new |
-| `w5` | ਸ਼ੁੱਕਰਵਾਰ | shukkarvaar | Friday | 1 | new |
-| `w6` | ਸ਼ਨਿੱਚਰਵਾਰ | shanicchharvaar | Saturday | 1 | new |
+| `w5` | ਸ਼ੁੱਕਰਵਾਰ | shukarvaar | Friday | 1 | new |
+| `w6` | ਸ਼ਨੀਵਾਰ | shanivaar | Saturday | 1 | new |
 
 ## Month
 

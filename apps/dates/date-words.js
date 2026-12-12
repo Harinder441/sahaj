@@ -12,8 +12,8 @@ const { CLIPS, clip, num, sentence } = book;
 
 export const WEEKDAYS = [
   ['ਐਤਵਾਰ', 'aitvaar', 'Sunday', '#f6a04d'], ['ਸੋਮਵਾਰ', 'somvaar', 'Monday', '#dfe8f5'], ['ਮੰਗਲਵਾਰ', 'mangalvaar', 'Tuesday', '#ef6b5b'],
-  ['ਬੁੱਧਵਾਰ', 'buddhvaar', 'Wednesday', '#7ccf8f'], ['ਵੀਰਵਾਰ', 'veervaar', 'Thursday', '#ffd54a'], ['ਸ਼ੁੱਕਰਵਾਰ', 'shukkarvaar', 'Friday', '#8fd0ff'],
-  ['ਸ਼ਨਿੱਚਰਵਾਰ', 'shanicchharvaar', 'Saturday', '#c2a5ec'],
+  ['ਬੁੱਧਵਾਰ', 'budhvaar', 'Wednesday', '#7ccf8f'], ['ਵੀਰਵਾਰ', 'veervaar', 'Thursday', '#ffd54a'], ['ਸ਼ੁੱਕਰਵਾਰ', 'shukarvaar', 'Friday', '#8fd0ff'],
+  ['ਸ਼ਨੀਵਾਰ', 'shanivaar', 'Saturday', '#c2a5ec'],
 ];
 export const MONTHS = [
   ['ਜਨਵਰੀ', 'janvari', 'January'], ['ਫ਼ਰਵਰੀ', 'farvari', 'February'], ['ਮਾਰਚ', 'maarch', 'March'], ['ਅਪ੍ਰੈਲ', 'aprail', 'April'],
