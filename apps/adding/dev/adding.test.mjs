@@ -57,5 +57,14 @@ test('what she hears', () => {
   assert.equal(W.rupees(15).text, 'ਪੰਦਰਾਂ ਰੁਪਏ।');
   for (let n = 1; n <= 50; n++) assert.doesNotMatch(W.rupees(n).text, /undefined/);
   for (const s of [W.start(), W.howMany(), W.wellDone()]) assert.doesNotMatch(s.text, /undefined/);
-  assert.equal(W.DRAFT, true);
+});
+
+test('all() covers every count and total in any order', () => {
+  const ids = new Set(W.all().flatMap((s) => s.clips));
+  const totals = new Set();
+  for (const level of LEVELS) for (const r of ROUNDS[level]) for (let n = 1; n <= total(r); n++) totals.add(n);
+  const nums = [...ids].filter((id) => /^n\d\d$/.test(id)).map((id) => +id.slice(1));
+  assert.ok(nums.every((n) => totals.has(n)));
+  for (const n of [1, 15, 20, 27, 30, 45, 50]) assert.ok(nums.includes(n), String(n));
+  for (const id of ['paise_pao', 'kinne_rupaye', 'rupaye', 'rupaiya', 'shabaash']) assert.ok(ids.has(id), id);
 });

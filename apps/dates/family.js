@@ -1,4 +1,4 @@
-// Draft (12 Dec 2026). Relation words only, never names. `self` is her own date ("your birthday").
+// Approved by Harinder, 12 Dec 2026. Relation words only, never names. `self` is her own date ("your birthday").
 export const RELATIONS = [
   ['mummy', 'ਮੰਮੀ', 'mummy', 'mother'], ['papa', 'ਪਾਪਾ', 'papa', 'father'], ['mummy_papa', 'ਮੰਮੀ ਪਾਪਾ', 'mummy papa', 'mother and father'],
   ['veer', 'ਵੀਰ', 'veer', 'brother'], ['bhain', 'ਭੈਣ', 'bhain', 'sister'], ['dadi', 'ਦਾਦੀ', 'daadi', "father's mother"],

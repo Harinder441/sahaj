@@ -5,6 +5,7 @@ import { showChoices, stopChoices } from '../../shared/choice.js';
 import { loadSettings, saveSettings } from '../../shared/settings.js';
 import { keepAwakeWhileOpen } from '../../shared/wake-lock.js';
 import { startOffline } from '../../shared/offline.js';
+import { clipSelfTest } from '../../shared/selftest.js';
 
 const TEST = new URLSearchParams(location.search).has('test');
 if (TEST) document.body.classList.add('test');
@@ -70,7 +71,7 @@ const ROUTE_NAMES = { clips: 'voice clips', voice: 'device Punjabi voice', capti
 function showStatus() {
   if (!TEST) return;
   const v = talk.speaker.voice;
-  $('#status').innerHTML = `<div><span class="k">Voice clips for this app:</span> ${talk.pack.listed.size} (none yet: the app uses the phone's Punjabi voice, then the caption)</div>
+  $('#status').innerHTML = `<div><span class="k">Voice clips for this app:</span> ${talk.pack.listed.size} (${talk.pack.buffers.size} loaded; without them the app uses the phone's Punjabi voice, then the caption)</div>
     <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
     <div><span class="k">Route used on the last tap:</span> ${ROUTE_NAMES[talk.lastRoute] || talk.lastRoute} · setting: ${talk.speaker.forced}</div>
     <div><span class="k">On for her now:</span> ${S.ranges.map((r) => `${r} to ${r + 9}`).join(', ')}</div>`;
@@ -105,6 +106,7 @@ function buildTest() {
 applyRanges();
 drawNumber();
 if (TEST) buildTest();
+if (TEST && new URLSearchParams(location.search).has('selftest')) clipSelfTest(talk, W.all(), $('#status'));
 showStatus();
 keepAwakeWhileOpen();
 startOffline();

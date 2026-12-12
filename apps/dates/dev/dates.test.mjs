@@ -126,5 +126,11 @@ test('festival data: one year, each with a source, national days fixed', () => {
   }
   assert.deepEqual(NATIONAL.map((n) => n.md), ['01-26', '08-15', '10-02']);
   assert.equal(new Set(FESTIVALS.map((f) => f.id)).size, FESTIVALS.length);
-  assert.equal(DateWords.DRAFT, true);
+});
+
+test('every sentence the app can say is in all()', () => {
+  const ids = new Set(DateWords.all().flatMap((s) => s.clips));
+  for (const id of ['w0', 'w6', 'm01', 'm12', 'n31', 'n20', 'n12', 'raatan', 'tuhadi', 'o_anniversary', 'f_nanak', 'hafte_baad_hai', 'maheenian_baad_hai', 'saare_tiuhaar']) assert.ok(ids.has(id), id);
+  assert.equal([...ids].filter((id) => /^n\d\d$/.test(id)).length, 31);
+  for (const id of ids) assert.ok(DateWords.CLIPS[id], id);
 });

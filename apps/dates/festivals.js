@@ -1,4 +1,4 @@
-// Draft names (12 Dec 2026). Each festival date was read on the public pages in `source` on 12 Dec 2026; the family ticks each one before she sees it.
+// Names approved by Harinder, 12 Dec 2026. Each festival date was read on the public pages in `source` on 12 Dec 2026; the family ticks each one before she sees it.
 export const NATIONAL = [
   { id: 'republic', md: '01-26', icon: '🇮🇳', gur: 'ਗਣਤੰਤਰ ਦਿਵਸ', roman: 'gantantar divas', en: 'Republic Day' },
   { id: 'independence', md: '08-15', icon: '🇮🇳', gur: 'ਆਜ਼ਾਦੀ ਦਿਵਸ', roman: 'aazaadi divas', en: 'Independence Day' },

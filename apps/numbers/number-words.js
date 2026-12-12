@@ -1,7 +1,7 @@
-// Draft (12 Dec 2026) for the family to correct: every word here except the number words still needs a native check.
+// Approved by Harinder, 12 Dec 2026. The number words are the clock's (checked by a native speaker, 28 Nov 2026).
 import { TimeWords } from '../clock/time-words.js';
 import { wordBook } from '../../shared/words.js';
-import { tensOnes } from './numbers-logic.js';
+import { tensOnes, pool, RANGES } from './numbers-logic.js';
 
 const book = wordBook(TimeWords.CLIPS);
 const { clip, num, sentence } = book;
@@ -21,4 +21,6 @@ function numberLines(n) {
 const whereIs = (n) => sentence([num(n), 'kitthe_hai'], `Where is ${n}?`, { end: '?' });
 const wellDone = () => sentence(['shabaash'], 'Well done!', { end: '!' });
 
-export const NumberWords = { CLIPS: book.CLIPS, numberLines, whereIs, wellDone, DRAFT: true };
+const all = () => [...pool(RANGES).flatMap((n) => [...numberLines(n), whereIs(n)]), wellDone()];
+
+export const NumberWords = { CLIPS: book.CLIPS, numberLines, whereIs, wellDone, all };

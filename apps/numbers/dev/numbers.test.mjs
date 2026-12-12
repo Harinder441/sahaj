@@ -63,5 +63,10 @@ test('what she hears for every number 21 to 50', () => {
   }
   assert.equal(W.numberLines(25)[1].text, 'ਵੀਹ ਤੇ ਪੰਜ।');
   assert.equal(W.whereIs(34).text, 'ਚੌਂਤੀ ਕਿੱਥੇ ਹੈ?');
-  assert.equal(W.DRAFT, true);
+});
+
+test('all() covers 21 to 50 with their tens and ones', () => {
+  const ids = new Set(W.all().flatMap((s) => s.clips));
+  const want = ['te', 'kitthe_hai', 'shabaash', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `n0${n}`), ...Array.from({ length: 31 }, (_, i) => `n${20 + i}`)];
+  assert.deepEqual([...ids].sort(), want.sort());
 });

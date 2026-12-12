@@ -1,6 +1,7 @@
-// Draft (12 Dec 2026) for the family to correct: every word here except the number words still needs a native check.
+// Approved by Harinder, 12 Dec 2026. The number words are the clock's (checked by a native speaker, 28 Nov 2026).
 import { TimeWords } from '../clock/time-words.js';
 import { wordBook } from '../../shared/words.js';
+import { LEVELS, ROUNDS, MONEY, countOn } from './adding-logic.js';
 
 const book = wordBook(TimeWords.CLIPS);
 const { clip, num, sentence } = book;
@@ -17,4 +18,19 @@ const howMany = () => sentence(['kinne_rupaye'], 'How many rupees is it?', { end
 const rupees = (n) => sentence([num(n), n === 1 ? 'rupaiya' : 'rupaye'], n === 1 ? '1 rupee.' : `${n} rupees.`);
 const wellDone = () => sentence(['shabaash'], 'Well done!', { end: '!' });
 
-export const AddWords = { CLIPS: book.CLIPS, start, counting, howMany, rupees, wellDone, DRAFT: true };
+const orders = (list) => (list.length < 2 ? [list] : list.flatMap((x, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [x, ...rest])));
+
+function all() {
+  const out = [start(), howMany(), wellDone()];
+  for (const level of LEVELS) for (const r of ROUNDS[level]) for (const order of orders(r)) {
+    let from = 0;
+    for (const k of order) {
+      out.push(counting(countOn(from, MONEY[k].value)));
+      from += MONEY[k].value;
+      out.push(rupees(from));
+    }
+  }
+  return out;
+}
+
+export const AddWords = { CLIPS: book.CLIPS, start, counting, howMany, rupees, wellDone, all };

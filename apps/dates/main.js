@@ -1,10 +1,11 @@
-import { WEEKDAYS, MONTHS, RELATIONS, OCCASIONS, ICONS, LABELS, nameOf, nameText, todayLines, eventLines, allFestivals, relation, occasion } from './date-words.js';
+import { DateWords, WEEKDAYS, MONTHS, RELATIONS, OCCASIONS, ICONS, LABELS, nameOf, nameText, todayLines, eventLines, allFestivals, relation, occasion } from './date-words.js';
 import { DEFAULTS, cleanSettings, localIso, isIso, parts, events, shown, festivalList, when, cleanFamily, nextOn, daysBetween } from './dates-logic.js';
 import { FESTIVALS, NATIONAL } from './festivals.js';
 import { createTalk } from '../../shared/talk.js';
 import { loadSettings, saveSettings } from '../../shared/settings.js';
 import { keepAwakeWhileOpen } from '../../shared/wake-lock.js';
 import { startOffline } from '../../shared/offline.js';
+import { clipSelfTest } from '../../shared/selftest.js';
 
 const q = new URLSearchParams(location.search);
 const TEST = q.has('test');
@@ -90,7 +91,7 @@ function showStatus() {
   if (!TEST) return;
   const v = talk.speaker.voice;
   $('#status').innerHTML = `<div><span class="k">Showing:</span> ${S.pretend ? `pretend today ${S.pretend}` : `today ${today()}`}</div>
-    <div><span class="k">Voice clips for this app:</span> ${talk.pack.listed.size} (none yet: the app uses the phone's Punjabi voice, then the caption)</div>
+    <div><span class="k">Voice clips for this app:</span> ${talk.pack.listed.size} (${talk.pack.buffers.size} loaded; without them the app uses the phone's Punjabi voice, then the caption)</div>
     <div><span class="k">Device Punjabi voice:</span> ${v ? `${v.name} (${v.lang})` : 'none found on this device'}</div>
     <div><span class="k">Route used on the last tap:</span> ${ROUTE_NAMES[talk.lastRoute] || talk.lastRoute} · setting: ${talk.speaker.forced}</div>`;
 }
@@ -169,6 +170,7 @@ function buildTest() {
 }
 
 if (TEST) buildTest();
+if (TEST && q.has('selftest')) clipSelfTest(talk, DateWords.all(), $('#status'));
 refresh();
 keepAwakeWhileOpen();
 startOffline();

@@ -1,6 +1,6 @@
 Sahaj: third-party notices
 
-The audio clips in audio/pa/clock/*.mp3 are synthetic speech generated with the models below. They are not
+The audio clips in audio/pa/*/*.mp3 are synthetic speech generated with the models below. They are not
 recordings of a person, and no voice was cloned.
 
 Maya2 Native
@@ -24,4 +24,4 @@ Kyutai Mimi audio codec (used inside Maya2 Native to decode audio)
   https://creativecommons.org/licenses/by/4.0/
 
 Changes made to the generated audio: tempo slowed to 0.88, leading and trailing silence trimmed, short fades, each
-clip levelled to -20 dBFS speech RMS, encoded as mono 24 kHz 64 kbps mp3. Details in audio/pa/clock/pack.json.
+clip levelled to -20 dBFS speech RMS, encoded as mono 24 kHz 64 kbps mp3. Details in each audio/pa/<app>/pack.json.

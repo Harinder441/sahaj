@@ -1,4 +1,4 @@
-// Draft (12 Dec 2026) for the family to correct: every word here except the number words still needs a native check.
+// Approved by Harinder, 12 Dec 2026. The number words are the clock's (checked by a native speaker, 28 Nov 2026).
 import { TimeWords } from '../clock/time-words.js';
 import { wordBook } from '../../shared/words.js';
 import { FESTIVALS, NATIONAL } from './festivals.js';
@@ -85,4 +85,14 @@ export function eventLines(e) {
 
 export const allFestivals = () => sentence(['saare_tiuhaar'], 'All the festivals.');
 
-export const DateWords = { CLIPS, DRAFT: true };
+// Every sentence the app can say: each day of a leap year, and every name at every distance up to a year.
+function all() {
+  const out = [allFestivals()];
+  for (let t = Date.UTC(2028, 0, 1); t < Date.UTC(2029, 0, 1); t += 86400000) out.push(...todayLines(new Date(t).toISOString().slice(0, 10)));
+  const names = [...NATIONAL, ...FESTIVALS].map((festival) => ({ festival }));
+  for (const [rel] of RELATIONS) for (const [occ] of OCCASIONS) names.push({ rel, occ });
+  for (const e of names) for (let days = 0; days <= 366; days++) out.push(...eventLines({ ...e, days }));
+  return out;
+}
+
+export const DateWords = { CLIPS, all };
