@@ -2,6 +2,7 @@ import { FESTIVALS, NATIONAL } from './festivals.js';
 import { RELATIONS, OCCASIONS, ICONS } from './family.js';
 
 export const DOTS_UP_TO = 20;
+export const DAYS_UP_TO = 59;
 export const SHOW = 3;
 export const DEFAULTS = { festivals: [], nationalOff: [], family: [] };
 const KIND_ORDER = { family: 0, national: 1, festival: 2 };
@@ -68,13 +69,10 @@ export function events(today, settings) {
 
 export const shown = (list, max = SHOW) => list.slice(0, max);
 
-export const festivalList = (list) => list.filter((e) => e.kind !== 'family');
-
-// How far off, for the dots and the words: today, tomorrow, a week, N days (dots), or about N months.
+// How far off, for the dots and the words: today, N days (dots up to 20), or about N months past the number words (59).
 export function when(days) {
   if (days === 0) return { kind: 'today', dots: 0 };
-  if (days === 1) return { kind: 'tomorrow', dots: 1 };
-  if (days === 7) return { kind: 'week', dots: 7 };
   if (days <= DOTS_UP_TO) return { kind: 'days', dots: days };
-  return { kind: 'months', dots: 0, months: Math.max(1, Math.round(days / 30)) };
+  if (days <= DAYS_UP_TO) return { kind: 'days', dots: 0 };
+  return { kind: 'months', dots: 0, months: Math.round(days / 30) };
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysBetween, nextOn, isIso, parts, events, shown, festivalList, when, cleanFamily, cleanSettings, DOTS_UP_TO, parseAdd, mergeFamily } from '../dates-logic.js';
+import { daysBetween, nextOn, isIso, parts, events, shown, when, cleanFamily, cleanSettings, DOTS_UP_TO, parseAdd, mergeFamily } from '../dates-logic.js';
 import { FESTIVALS, NATIONAL } from '../festivals.js';
 import { DateWords, RELATIONS, OCCASIONS, todayLines, eventLines, nameText } from '../date-words.js';
 
@@ -26,17 +26,16 @@ test('yearly dates come round; 29 Feb falls on 28 Feb in other years', () => {
   assert.equal(nextOn('02-29', '2028-01-10'), '2028-02-29');
 });
 
-test('dots up to 20 nights, then about a month, then about N months', () => {
+test('dots up to 20 days, the day count up to 59, then about N months', () => {
   assert.equal(DOTS_UP_TO, 20);
   assert.deepEqual(when(0), { kind: 'today', dots: 0 });
-  assert.deepEqual(when(1), { kind: 'tomorrow', dots: 1 });
-  assert.deepEqual(when(7), { kind: 'week', dots: 7 });
-  assert.deepEqual(when(3), { kind: 'days', dots: 3 });
+  assert.deepEqual(when(1), { kind: 'days', dots: 1 });
   assert.deepEqual(when(20), { kind: 'days', dots: 20 });
-  assert.deepEqual(when(21), { kind: 'months', dots: 0, months: 1 });
-  assert.equal(when(44).months, 1);
-  assert.equal(when(45).months, 2);
+  assert.deepEqual(when(21), { kind: 'days', dots: 0 });
+  assert.deepEqual(when(59), { kind: 'days', dots: 0 });
+  assert.deepEqual(when(60), { kind: 'months', dots: 0, months: 2 });
   assert.equal(when(200).months, 7);
+  assert.equal(when(400).months, 13);
 });
 
 test('festivals show only when ticked; national days are on unless unticked', () => {
@@ -62,25 +61,25 @@ test('at most 3 things show: today first, then the nearest; family, national, fe
   const tie = events('2027-01-26', { festivals: [], nationalOff: [], family: [{ rel: 'veer', occ: 'birthday', icon: '🎂', md: '01-26' }] });
   assert.deepEqual(tie.slice(0, 2).map((e) => e.kind), ['family', 'national']);
   assert.ok(list.every((e, i) => i === 0 || list[i - 1].days <= e.days));
-  assert.ok(festivalList(list).every((e) => e.kind !== 'family'));
 });
 
 test('sample walk day: a ticked festival 3 days off and a family date 25 days off', () => {
   const s = { festivals: ['lohri_2027'], nationalOff: [], family: [SAMPLE_FAMILY[0]] };
   const top = shown(events('2027-01-10', s));
   assert.deepEqual(top.map((e) => [e.id.split('-')[0], e.days]), [['lohri_2027', 3], ['republic', 16], ['fam', 25]]);
-  assert.equal(eventLines(top[0]).map((l) => l.text).join(' '), 'ਲੋਹੜੀ ਤਿੰਨ ਦਿਨਾਂ ਬਾਅਦ ਹੈ। ਤਿੰਨ ਰਾਤਾਂ ਸੌਂ ਕੇ।');
-  assert.equal(eventLines(top[2]).map((l) => l.text).join(' '), 'ਮੰਮੀ ਦਾ ਬਰਥਡੇ ਲਗਭਗ ਇੱਕ ਮਹੀਨੇ ਬਾਅਦ ਹੈ।');
+  assert.equal(eventLines(top[0]).map((l) => l.text).join(' '), 'ਲੋਹੜੀ ਤੇਰਾਂ ਜਨਵਰੀ ਨੂੰ ਹੈ। ਤਿੰਨ ਦਿਨ ਬਾਕੀ ਹਨ।');
+  assert.equal(eventLines(top[2]).map((l) => l.text).join(' '), 'ਮੰਮੀ ਦਾ ਬਰਥਡੇ ਚਾਰ ਫ਼ਰਵਰੀ ਨੂੰ ਹੈ। ਪੱਚੀ ਦਿਨ ਬਾਕੀ ਹਨ।');
 });
 
 test('what she hears: today, and every kind of distance', () => {
   assert.deepEqual(todayLines('2026-12-11').map((l) => l.text), ['ਅੱਜ ਸ਼ੁੱਕਰਵਾਰ ਹੈ।', 'ਅੱਜ ਗਿਆਰਾਂ ਦਸੰਬਰ ਹੈ।']);
-  const f = { festival: FESTIVALS.find((x) => x.id === 'diwali_2027') };
+  const f = { festival: FESTIVALS.find((x) => x.id === 'diwali_2027'), date: '2027-10-29' };
   assert.equal(eventLines({ ...f, days: 0 })[0].text, 'ਅੱਜ ਦੀਵਾਲੀ ਹੈ!');
-  assert.equal(eventLines({ ...f, days: 1 }).map((l) => l.text).join(' '), 'ਦੀਵਾਲੀ ਕੱਲ੍ਹ ਹੈ। ਇੱਕ ਰਾਤ ਸੌਂ ਕੇ।');
-  assert.equal(eventLines({ ...f, days: 7 })[0].text, 'ਦੀਵਾਲੀ ਇੱਕ ਹਫ਼ਤੇ ਬਾਅਦ ਹੈ।');
-  assert.equal(eventLines({ ...f, days: 90 })[0].text, 'ਦੀਵਾਲੀ ਲਗਭਗ ਤਿੰਨ ਮਹੀਨਿਆਂ ਬਾਅਦ ਹੈ।');
-  for (let d = 0; d <= 400; d++) for (const l of eventLines({ ...f, days: d })) assert.doesNotMatch(l.text + l.en, /undefined|NaN/);
+  assert.deepEqual(eventLines({ ...f, days: 1 }).map((l) => l.text), ['ਦੀਵਾਲੀ ਉਨੱਤੀ ਅਕਤੂਬਰ ਨੂੰ ਹੈ।', 'ਇੱਕ ਦਿਨ ਬਾਕੀ ਹੈ।']);
+  assert.equal(eventLines({ ...f, days: 7 })[1].text, 'ਸੱਤ ਦਿਨ ਬਾਕੀ ਹਨ।');
+  assert.equal(eventLines({ ...f, days: 59 })[1].text, 'ਉਣਾਹਠ ਦਿਨ ਬਾਕੀ ਹਨ।');
+  assert.equal(eventLines({ ...f, days: 90 })[1].text, 'ਲਗਭਗ ਤਿੰਨ ਮਹੀਨੇ ਬਾਕੀ ਹਨ।');
+  for (let d = 0; d <= 400; d++) for (const l of eventLines({ ...f, days: d })) assert.doesNotMatch(l.text + l.en, /undefined|NaN|night|ਰਾਤ/);
   for (let m = 1; m <= 12; m++) for (let day = 1; day <= 28; day++) {
     for (const l of todayLines(`2027-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`)) assert.doesNotMatch(l.text, /undefined/);
   }
@@ -138,7 +137,7 @@ test('festival data: one year, each with a source, national days fixed', () => {
 
 test('every sentence the app can say is in all()', () => {
   const ids = new Set(DateWords.all().flatMap((s) => s.clips));
-  for (const id of ['w0', 'w6', 'm01', 'm12', 'n31', 'n20', 'n12', 'raatan', 'tuhadi', 'o_anniversary', 'f_nanak', 'hafte_baad_hai', 'maheenian_baad_hai', 'saare_tiuhaar']) assert.ok(ids.has(id), id);
-  assert.equal([...ids].filter((id) => /^n\d\d$/.test(id)).length, 31);
+  for (const id of ['w0', 'w6', 'm01', 'm12', 'n31', 'n20', 'n12', 'n59', 'tuhadi', 'o_anniversary', 'f_nanak', 'nu_hai', 'din_baaki_hai', 'din_baaki_han', 'maheene_baaki_han', 'saare_tiuhaar']) assert.ok(ids.has(id), id);
+  assert.equal([...ids].filter((id) => /^n\d\d$/.test(id)).length, 59);
   for (const id of ids) assert.ok(DateWords.CLIPS[id], id);
 });

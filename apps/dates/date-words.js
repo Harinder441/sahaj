@@ -32,18 +32,14 @@ clip('da', 'ਦਾ', 'daa', "'s (before a masculine word)", 'sentence part');
 clip('di', 'ਦੀ', 'di', "'s (before a feminine word)", 'sentence part');
 clip('ajj', 'ਅੱਜ', 'ajj', 'today', 'sentence part');
 clip('hai', 'ਹੈ', 'hai', 'is', 'sentence part');
-clip('kallh_hai', 'ਕੱਲ੍ਹ ਹੈ', 'kallh hai', 'is tomorrow', 'sentence part');
-clip('dinan_baad_hai', 'ਦਿਨਾਂ ਬਾਅਦ ਹੈ', 'dinaan baad hai', 'is in (N) days', 'sentence part');
-clip('hafte_baad_hai', 'ਹਫ਼ਤੇ ਬਾਅਦ ਹੈ', 'hafte baad hai', 'is in a week', 'sentence part');
-clip('raat', 'ਰਾਤ', 'raat', 'night', 'sentence part');
-clip('raatan', 'ਰਾਤਾਂ', 'raataan', 'nights', 'sentence part');
-clip('saun_ke', 'ਸੌਂ ਕੇ', 'saun ke', 'after sleeping', 'sentence part');
+clip('nu_hai', 'ਨੂੰ ਹੈ', 'nu hai', 'is on (a date)', 'sentence part');
+clip('din_baaki_hai', 'ਦਿਨ ਬਾਕੀ ਹੈ', 'din baaki hai', 'day to go', 'sentence part');
+clip('din_baaki_han', 'ਦਿਨ ਬਾਕੀ ਹਨ', 'din baaki han', 'days to go', 'sentence part');
 clip('lagbhag', 'ਲਗਭਗ', 'lagbhag', 'about', 'sentence part');
-clip('maheene_baad_hai', 'ਮਹੀਨੇ ਬਾਅਦ ਹੈ', 'maheene baad hai', 'is in (one) month', 'sentence part');
-clip('maheenian_baad_hai', 'ਮਹੀਨਿਆਂ ਬਾਅਦ ਹੈ', 'maheeniaan baad hai', 'is in (N) months', 'sentence part');
+clip('maheene_baaki_han', 'ਮਹੀਨੇ ਬਾਕੀ ਹਨ', 'maheene baaki han', 'months to go', 'sentence part');
 clip('saare_tiuhaar', 'ਸਾਰੇ ਤਿਉਹਾਰ', 'saare tiuhaar', 'all the festivals', 'sentence part');
 
-export const LABELS = { today: 'ਅੱਜ', aboutAMonth: 'ਲਗਭਗ ਇੱਕ ਮਹੀਨਾ', aboutMonths: 'ਮਹੀਨੇ', festivals: 'ਤਿਉਹਾਰ' };
+export const LABELS = { today: 'ਅੱਜ', days: 'ਦਿਨ', aboutMonths: 'ਮਹੀਨੇ', festivals: 'ਤਿਉਹਾਰ' };
 
 export const relation = (id) => RELATIONS.find((r) => r[0] === id);
 export const occasion = (id) => OCCASIONS.find((o) => o[0] === id);
@@ -71,27 +67,31 @@ export function todayLines(isoDate) {
 export function eventLines(e) {
   const n = nameOf(e);
   const w = when(e.days);
-  const big = n.en[0].toUpperCase() + n.en.slice(1);
   if (w.kind === 'today') return e.festival && e.festival.solemn
     ? [sentence(['ajj', ...n.ids, 'hai'], `Today is ${n.en}.`)]
     : [sentence(['ajj', ...n.ids, 'hai'], `Today is ${n.en}!`, { end: '!' })];
-  if (w.kind === 'tomorrow') return [sentence([...n.ids, 'kallh_hai'], `${big} is tomorrow.`), sentence([num(1), 'raat', 'saun_ke'], "After one night's sleep.")];
-  const nights = () => sentence([num(w.dots), 'raatan', 'saun_ke'], `After ${w.dots} nights' sleep.`);
-  if (w.kind === 'week') return [sentence([...n.ids, num(1), 'hafte_baad_hai'], `${big} is in a week.`), nights()];
-  if (w.kind === 'days') return [sentence([...n.ids, num(w.dots), 'dinan_baad_hai'], `${big} is in ${w.dots} days.`), nights()];
-  if (w.months === 1) return [sentence([...n.ids, 'lagbhag', num(1), 'maheene_baad_hai'], `${big} is in about a month.`)];
-  return [sentence([...n.ids, 'lagbhag', num(w.months), 'maheenian_baad_hai'], `${big} is in about ${w.months} months.`)];
+  const p = parts(e.date);
+  const big = n.en[0].toUpperCase() + n.en.slice(1);
+  const on = sentence([...n.ids, num(p.day), `m${String(p.month).padStart(2, '0')}`, 'nu_hai'], `${big} is on ${p.day} ${MONTHS[p.month - 1][2]}.`);
+  if (w.kind === 'months') return [on, sentence(['lagbhag', num(w.months), 'maheene_baaki_han'], `About ${w.months} months to go.`)];
+  return [on, e.days === 1 ? sentence([num(1), 'din_baaki_hai'], '1 day to go.') : sentence([num(e.days), 'din_baaki_han'], `${e.days} days to go.`)];
 }
 
 export const allFestivals = () => sentence(['saare_tiuhaar'], 'All the festivals.');
 
-// Every sentence the app can say: each day of a leap year, and every name up to 400 days off (festivals run to Dec 2027).
+// Every sentence the app can say: each day of a leap year, every name on every date, every distance up to 400 days.
 function all() {
   const out = [allFestivals()];
-  for (let t = Date.UTC(2028, 0, 1); t < Date.UTC(2029, 0, 1); t += 86400000) out.push(...todayLines(new Date(t).toISOString().slice(0, 10)));
+  const year = [];
+  for (let t = Date.UTC(2028, 0, 1); t < Date.UTC(2029, 0, 1); t += 86400000) year.push(new Date(t).toISOString().slice(0, 10));
+  for (const d of year) out.push(...todayLines(d));
   const names = [...NATIONAL, ...FESTIVALS].map((festival) => ({ festival }));
   for (const [rel] of RELATIONS) for (const [occ] of OCCASIONS) names.push({ rel, occ });
-  for (const e of names) for (let days = 0; days <= 400; days++) out.push(...eventLines({ ...e, days }));
+  for (const e of names) {
+    out.push(...eventLines({ ...e, days: 0 }));
+    for (const date of year) out.push(eventLines({ ...e, date, days: 1 })[0]);
+  }
+  for (let days = 1; days <= 400; days++) out.push(eventLines({ ...names[0], date: year[0], days })[1]);
   return out;
 }
 

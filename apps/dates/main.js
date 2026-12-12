@@ -1,5 +1,5 @@
 import { DateWords, WEEKDAYS, MONTHS, RELATIONS, OCCASIONS, ICONS, LABELS, nameOf, nameText, todayLines, eventLines, allFestivals, relation, occasion } from './date-words.js';
-import { DEFAULTS, cleanSettings, localIso, isIso, parts, events, shown, festivalList, when, cleanFamily, nextOn, daysBetween, parseAdd, mergeFamily } from './dates-logic.js';
+import { DEFAULTS, cleanSettings, localIso, isIso, parts, events, shown, when, cleanFamily, nextOn, daysBetween, parseAdd, mergeFamily } from './dates-logic.js';
 import { FESTIVALS, NATIONAL } from './festivals.js';
 import { createTalk } from '../../shared/talk.js';
 import { loadSettings, saveSettings } from '../../shared/settings.js';
@@ -21,7 +21,8 @@ const save = () => saveSettings('dates', S.settings);
 function dotsHtml(days) {
   const w = when(days);
   if (w.kind === 'today') return `<span class="far">${LABELS.today}</span>`;
-  if (w.kind === 'months') return `<span class="far">${w.months === 1 ? LABELS.aboutAMonth : `ਲਗਭਗ <span class="digits">${w.months}</span> ${LABELS.aboutMonths}`}</span>`;
+  if (w.kind === 'months') return `<span class="far">ਲਗਭਗ <span class="digits">${w.months}</span> ${LABELS.aboutMonths}</span>`;
+  if (!w.dots) return `<span class="far"><span class="digits">${days}</span> ${LABELS.days}</span>`;
   const groups = Array.from({ length: Math.ceil(w.dots / 5) }, (_, g) => `<span class="g5">${'<i></i>'.repeat(Math.min(5, w.dots - g * 5))}</span>`);
   return groups.join('') + `<b>${w.dots}</b>`;
 }
@@ -41,7 +42,7 @@ function drawHome() {
 }
 
 function drawList() {
-  S.flist = festivalList(events(today(), S.settings));
+  S.flist = events(today(), S.settings);
   $('#flist').innerHTML = S.flist.map((e, i) => {
     const p = parts(e.date);
     return `<button class="frow" data-i="${i}" aria-label="${esc(ariaOf(e))}"><span class="pic ${e.kind}" aria-hidden="true">${esc(e.icon)}</span>
