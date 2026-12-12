@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "audio": "node scripts/audio-manifest.mjs",
     "verify": "node apps/clock/dev/verify-words.mjs",
-    "check": "npm run verify && npm run build"
+    "test": "node --test apps/*/dev/*.test.mjs",
+    "check": "npm run verify && npm test && npm run build"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

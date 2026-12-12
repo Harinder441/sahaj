@@ -1,6 +1,9 @@
 {
   "site": { "name": "Sahaj", "description": "Small Punjabi apps that speak. Offline, voice first.", "color": "#f4efe4", "theme": "#f4efe4" },
   "apps": [
-    { "id": "clock", "name": "ਘੜੀ", "roman": "Ghadi", "label": "Clock", "color": "#7fc8ff", "theme": "#1d2433" }
+    { "id": "clock", "name": "ਘੜੀ", "roman": "Ghadi", "label": "Clock", "color": "#7fc8ff", "theme": "#1d2433" },
+    { "id": "dates", "name": "ਤਾਰੀਖ", "roman": "Tareekh", "label": "Dates", "color": "#f6a04d" },
+    { "id": "numbers", "name": "ਗਿਣਤੀ", "roman": "Ginti", "label": "Numbers", "color": "#ffd29a" },
+    { "id": "adding", "name": "ਜੋੜ", "roman": "Jorh", "label": "Adding", "color": "#cfe9d6" }
   ]
 }

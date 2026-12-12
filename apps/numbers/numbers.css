@@ -1,0 +1,20 @@
+.big { display: block; margin: 0 auto; border: 0; background: #fff; border-radius: 32px; width: min(64vw, 260px); height: min(50vw, 200px);
+  font-size: clamp(96px, 30vw, 150px); line-height: 1; color: var(--ink); box-shadow: 0 8px 22px rgba(29,36,51,.18); transition: transform .15s; }
+.big:active, .tens:active { transform: scale(.97); }
+.tens { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-content: flex-start; margin: 22px auto 0; min-height: 150px;
+  width: 100%; border: 0; background: none; padding: 0; }
+.bar10 { display: grid; grid-template-columns: repeat(2, 16px); gap: 4px; padding: 6px; background: #ffd29a; border-radius: 10px; }
+.ones { display: grid; grid-template-columns: repeat(2, 16px); gap: 4px; padding: 6px; align-content: start; }
+.bar10 i, .ones i { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); display: block; }
+.ones i { background: #d2463c; }
+.arrows { display: flex; justify-content: space-between; padding: 18px 4px 0; }
+.arrows button { border: 0; border-radius: 24px; background: var(--ink); color: #fff; width: 104px; height: 78px; display: grid; place-items: center; }
+.arrows svg { width: 40px; height: 40px; }
+.ask { display: flex; justify-content: center; margin-top: 8px; }
+.ask button { border: 0; background: #fff; border-radius: 50%; width: 96px; height: 96px; font-size: 42px; box-shadow: 0 6px 16px rgba(29,36,51,.16); }
+.modes { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); display: flex; justify-content: center; gap: 18px; z-index: 10; }
+.modes button { border: 0; border-radius: 22px; background: #efe6d4; color: var(--ink); width: 112px; height: 66px; font-size: 32px; }
+.modes button.on { background: var(--ink); }
+.test .modes { position: static; margin-top: 26px; }
+#cap { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+.test #cap { bottom: 8px; }

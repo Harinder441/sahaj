@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pa" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../../shared/sahaj.css">
+<link rel="stylesheet" href="./adding.css">
+</head>
+<body>
+<p class="sr">ਜੋੜ · Adding. Tap each note and coin to put it in the purse and hear the total grow, then pick the total from two cards.</p>
+
+<div id="stage">
+  <button class="purse" id="purse" aria-label="The purse: tap to hear how much is in it"><span class="tot digits" id="tot"></span><span class="inside" id="inside"></span></button>
+  <div class="table" id="tbl"></div>
+  <div class="ch-row" id="aCh" hidden></div>
+  <div id="cap"><div class="g"></div><div class="r"></div><div class="e"></div></div>
+</div>
+
+<div id="panel">
+  <h1>Adding check page</h1>
+  <div class="draft">The Punjabi on this page is a <b>draft</b> (12 Dec 2026) for the family to correct. The number words are the clock's, which a native speaker checked; the other words are new. Print this page or go through the table and mark fixes in the last column.</div>
+  <h2>Level (saved on this phone)</h2>
+  <div class="row" id="levels"></div>
+  <div class="row noprint">
+    <label>Voice route <select id="route">
+      <option value="auto">auto (clips → pa-IN voice → caption)</option>
+      <option value="voice">pa-IN voice only</option>
+      <option value="caption">caption only</option>
+    </select></label>
+  </div>
+  <div class="out noprint" id="status"></div>
+  <h2>Every round at this level</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Money</th><th>She hears, piece by piece</th><th>Total</th><th>Other card</th><th>Fix</th></tr></thead>
+    <tbody id="samples"></tbody>
+  </table></div>
+  <p class="k">Rules: she taps each note or coin; it moves into the purse and the voice counts on (the first piece and ₹10 or more say the new total; ₹1, ₹2 and ₹5 count one by one). When the table is empty she hears "how many rupees?" and picks between the total and one other number. The right card glows after 3 seconds; a wrong tap only wiggles. The money is drawn for this app (colour, ₹ and the number), not pictures of real notes or coins; nothing at ₹50 or above, so every total stays 50 or less.</p>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

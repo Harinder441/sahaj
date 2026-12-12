@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pa" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../../shared/sahaj.css">
+<link rel="stylesheet" href="./dates.css">
+</head>
+<body>
+<p class="sr">ਤਾਰੀਖ · Dates. Today's day and date, then the next things coming, with one dot for each night's sleep. Tap anything to hear it. The lamp button lists all the festivals still to come.</p>
+
+<div id="stage">
+  <section class="scr on" id="home">
+    <button class="today" id="todayCard" aria-label="Say today's day and date"><span class="wd" id="wd"></span><span class="dn digits" id="dn"></span><span class="mo" id="mo"></span></button>
+    <div class="up" id="up"></div>
+    <button class="allbtn" id="allBtn" aria-label="All festivals"><span aria-hidden="true">🪔</span><span>ਸਾਰੇ ਤਿਉਹਾਰ</span></button>
+  </section>
+  <section class="scr" id="list">
+    <div class="listhead"><button class="back" id="back" aria-label="Back"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 8 12 20l12 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span aria-hidden="true">🪔 ਤਿਉਹਾਰ</span></div>
+    <div class="flist" id="flist"></div>
+  </section>
+  <div id="cap"><div class="g"></div><div class="r"></div><div class="e"></div></div>
+</div>
+
+<div id="panel">
+  <h1>Dates check page</h1>
+  <div class="draft">The Punjabi on this page is a <b>draft</b> (12 Dec 2026) for the family to correct. The number words are the clock's, which a native speaker checked; weekdays, months, festival names, relation words and the sentence parts are new.</div>
+  <div class="row noprint">
+    <label>Pretend today is <input type="date" id="pretend"></label>
+    <button id="setD">Set</button><button id="liveD">Real date</button>
+  </div>
+  <p class="k">Pretend today only changes the screen on this page, to check what she would see; it is not saved.</p>
+  <div class="row noprint">
+    <label>Voice route <select id="route">
+      <option value="auto">auto (clips → pa-IN voice → caption)</option>
+      <option value="voice">pa-IN voice only</option>
+      <option value="caption">caption only</option>
+    </select></label>
+  </div>
+  <div class="out noprint" id="status"></div>
+
+  <h2>Family dates (saved only on this phone)</h2>
+  <div id="fam"></div>
+  <div class="row noprint">
+    <select id="aRel" aria-label="Whose date"></select>
+    <select id="aOcc" aria-label="What day"></select>
+    <select id="aIcon" aria-label="Picture"></select>
+    <select id="aDay" aria-label="Day"></select>
+    <select id="aMonth" aria-label="Month"></select>
+    <button id="aAdd">Add</button>
+  </div>
+  <p class="k">A relation word, never a name. No year is kept: it comes round every year.</p>
+
+  <h2>Festivals and national days</h2>
+  <p class="k">A festival goes on her phone only when it is ticked here. Check each date against the calendar the family follows first. The national days are on unless unticked. The list runs from December 2026 to November 2027; after that only the national days and family dates show until the list is updated.</p>
+  <div class="tw"><table>
+    <thead><tr><th>On</th><th>Date</th><th>Festival · where the date comes from</th><th class="noprint"></th></tr></thead>
+    <tbody id="fests"></tbody>
+  </table></div>
+  <p class="k">Rules: her screen shows today, then at most 3 things still to come (today's first, then the nearest; family before national days before festivals on the same day). While a date is 20 days off or less it shows one dot for each night's sleep; further off it says "about a month" (or about N months). A tap says it; the dots light one by one.</p>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

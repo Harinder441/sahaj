@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pa" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../../shared/sahaj.css">
+<link rel="stylesheet" href="./numbers.css">
+</head>
+<body>
+<p class="sr">ਗਿਣਤੀ · Numbers. One number at a time with its tens and ones; tap it to hear it. The target button asks you to find a number between two cards.</p>
+
+<div id="stage">
+  <section class="scr on" id="learn">
+    <button class="big digits" id="bigN" aria-label="Say this number">21</button>
+    <button class="tens" id="tens" aria-label="Say this number"></button>
+    <div class="arrows">
+      <button id="nPrev" aria-label="Previous number"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M28 6 8 20l20 14z" fill="currentColor"/></svg></button>
+      <button id="nNext" aria-label="Next number"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 6l20 14-20 14z" fill="currentColor"/></svg></button>
+    </div>
+  </section>
+  <section class="scr" id="find">
+    <div class="ask"><button id="nAsk" aria-label="Say the question again">🔊</button></div>
+    <div class="ch-row" id="nCh"></div>
+  </section>
+  <nav class="modes">
+    <button id="mLearn" class="on" aria-label="See the numbers">👀</button>
+    <button id="mFind" aria-label="Find the number">🎯</button>
+  </nav>
+  <div id="cap"><div class="g"></div><div class="r"></div><div class="e"></div></div>
+</div>
+
+<div id="panel">
+  <h1>Numbers check page</h1>
+  <div class="draft">The Punjabi on this page is a <b>draft</b> (12 Dec 2026) for the family to correct. The number words are the clock's, which a native speaker checked; "ਤੇ", "ਕਿੱਥੇ ਹੈ" and "ਸ਼ਾਬਾਸ਼" are new. Print this page or go through the table and mark fixes in the last column.</div>
+  <h2>Numbers to learn (saved on this phone)</h2>
+  <div class="row" id="ranges"></div>
+  <p class="k">With more than one range on, the arrows go through all of them and "find it" asks from all of them.</p>
+  <div class="row noprint">
+    <label>Voice route <select id="route">
+      <option value="auto">auto (clips → pa-IN voice → caption)</option>
+      <option value="voice">pa-IN voice only</option>
+      <option value="caption">caption only</option>
+    </select></label>
+  </div>
+  <div class="out noprint" id="status"></div>
+  <h2>Every sentence</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Number</th><th>She hears</th><th>Find it</th><th class="noprint"></th><th>Fix</th></tr></thead>
+    <tbody id="samples"></tbody>
+  </table></div>
+  <p class="k">Rules: one number at a time with its tens (bars of ten dots) and ones (single dots). Tap the number or the dots to hear it, then "twenty and five" when it has ones. "Find it" says "where is N?" and shows N and one other number (the digits swapped when that is in the ranges that are on, else 3 away). The right card glows after 3 seconds; a wrong tap only wiggles. No scores, no fail sounds.</p>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
