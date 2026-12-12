@@ -6,9 +6,9 @@ export const NATIONAL = [
 ];
 
 export const FESTIVALS = [
-  { id: 'tegh_bahadur_2026', date: '2026-12-14', icon: '🙏', gur: 'ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ ਦਾ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ', roman: 'guru tegh bahaadar ji daa shaheedi dihaarhaa', en: 'Guru Tegh Bahadur Ji martyrdom day',
-    source: 'cag.gov.in Accountant General Punjab holiday list 2026; officeholidays.com', note: 'original Nanakshahi date 24 Nov 2027' },
-  { id: 'jor_mela_2026', date: '2026-12-28', icon: '🙏', gur: 'ਸ਼ਹੀਦੀ ਜੋੜ ਮੇਲਾ', roman: 'shaheedi jorh melaa', en: 'Shaheedi Jor Mela',
+  { id: 'tegh_bahadur_2026', date: '2026-12-14', icon: '🙏', gur: 'ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ ਦਾ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ', roman: 'guru tegh bahaadar ji daa shaheedi dihaarhaa', en: 'Guru Tegh Bahadur Ji martyrdom day', solemn: true,
+    source: 'cag.gov.in Accountant General Punjab holiday list 2026; officeholidays.com', note: 'original Nanakshahi date 24 Nov 2026' },
+  { id: 'jor_mela_2026', date: '2026-12-28', icon: '🙏', gur: 'ਸ਼ਹੀਦੀ ਜੋੜ ਮੇਲਾ', roman: 'shaheedi jorh melaa', en: 'Shaheedi Jor Mela', solemn: true,
     source: 'cag.gov.in Accountant General Punjab holiday list 2026 (28 Dec); bharatcalendars.in (26 to 28 Dec)', note: 'the mela runs 26 to 28 Dec' },
   { id: 'lohri_2027', date: '2027-01-13', icon: '🔥', gur: 'ਲੋਹੜੀ', roman: 'lohrhi', en: 'Lohri',
     source: 'prpunjab.in Punjab govt holidays 2027 (13 Jan); drikpanchang.com (14 Jan)', note: 'sources split 13 / 14 Jan' },
@@ -20,7 +20,7 @@ export const FESTIVALS = [
     source: 'calendarlabs.com Hola Mohalla; prpunjab.in Punjab govt holidays 2027' },
   { id: 'vaisakhi_2027', date: '2027-04-14', icon: '🌾', gur: 'ਵਿਸਾਖੀ', roman: 'visaakhi', en: 'Vaisakhi',
     source: 'drikpanchang.com Vaisakhi 2027; prpunjab.in Punjab govt holidays 2027' },
-  { id: 'arjan_dev_2027', date: '2027-06-08', icon: '🙏', gur: 'ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ', roman: 'guru arjan dev ji daa shaheedi dihaarhaa', en: 'Guru Arjan Dev Ji martyrdom day',
+  { id: 'arjan_dev_2027', date: '2027-06-08', icon: '🙏', gur: 'ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ', roman: 'guru arjan dev ji daa shaheedi dihaarhaa', en: 'Guru Arjan Dev Ji martyrdom day', solemn: true,
     source: 'prpunjab.in Punjab govt holidays 2027; calendarlabs.com', note: 'original Nanakshahi date 16 Jun 2027' },
   { id: 'teeyan_2027', date: '2027-08-04', icon: '🌿', gur: 'ਤੀਆਂ', roman: 'teeyaan', en: 'Teeyan',
     source: 'drikpanchang.com Hariyali Teej 2027; prokerala.com', note: 'Teeyan runs several days in Sawan; this is the Teej day' },

@@ -72,7 +72,9 @@ export function eventLines(e) {
   const n = nameOf(e);
   const w = when(e.days);
   const big = n.en[0].toUpperCase() + n.en.slice(1);
-  if (w.kind === 'today') return [sentence(['ajj', ...n.ids, 'hai'], `Today is ${n.en}!`, { end: '!' })];
+  if (w.kind === 'today') return e.festival && e.festival.solemn
+    ? [sentence(['ajj', ...n.ids, 'hai'], `Today is ${n.en}.`)]
+    : [sentence(['ajj', ...n.ids, 'hai'], `Today is ${n.en}!`, { end: '!' })];
   if (w.kind === 'tomorrow') return [sentence([...n.ids, 'kallh_hai'], `${big} is tomorrow.`), sentence([num(1), 'raat', 'saun_ke'], "After one night's sleep.")];
   const nights = () => sentence([num(w.dots), 'raatan', 'saun_ke'], `After ${w.dots} nights' sleep.`);
   if (w.kind === 'week') return [sentence([...n.ids, num(1), 'hafte_baad_hai'], `${big} is in a week.`), nights()];

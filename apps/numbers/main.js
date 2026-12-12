@@ -40,7 +40,7 @@ function ask() {
   showChoices($('#nCh'), arrange(S.target, wrong).map((v) => ({ label: v, right: v === S.target })), {
     onRight: () => {
       S.cheering = true;
-      talk.say([W.wellDone()]).then(() => { S.cheering = false; if (S.mode === 'find') ask(); });
+      talk.say([W.wellDone()]).then((finished) => { if (!finished || S.mode !== 'find') return; S.cheering = false; ask(); });
     },
   });
   talk.say([W.whereIs(S.target)]);

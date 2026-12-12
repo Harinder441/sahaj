@@ -45,7 +45,9 @@ export function createTalk(app, { test = false, onSaid = () => {}, onChange = ()
         if (i) await wait(gapMs);
         await speaker.say(s, route, { alwaysCaption: test });
       }
-      if (my === run && !test) caption(null, false);
+      if (my !== run) return false;
+      if (!test) caption(null, false);
+      return true;
     } finally {
       if (done) done();
     }

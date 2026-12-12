@@ -37,9 +37,12 @@ export function cleanFamily(list) {
     .map((f) => ({ rel: f.rel, occ: f.occ, md: f.md, icon: ICONS.includes(f.icon) ? f.icon : OCCASIONS.find((o) => o[0] === f.occ)[5] }));
 }
 
+const list = (x) => (Array.isArray(x) ? x : []);
+export const cleanSettings = (s) => ({ ...s, festivals: list(s.festivals), nationalOff: list(s.nationalOff), family: cleanFamily(s.family) });
+
 export function events(today, settings) {
-  const ticked = new Set(settings.festivals || []);
-  const off = new Set(settings.nationalOff || []);
+  const ticked = new Set(list(settings.festivals));
+  const off = new Set(list(settings.nationalOff));
   const out = [];
   for (const f of cleanFamily(settings.family)) out.push({ kind: 'family', id: `fam-${f.rel}-${f.occ}-${f.md}`, icon: f.icon, rel: f.rel, occ: f.occ, date: nextOn(f.md, today) });
   for (const n of NATIONAL) if (!off.has(n.id)) out.push({ kind: 'national', id: n.id, icon: n.icon, festival: n, date: nextOn(n.md, today) });

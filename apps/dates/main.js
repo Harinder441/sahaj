@@ -1,5 +1,5 @@
 import { WEEKDAYS, MONTHS, RELATIONS, OCCASIONS, ICONS, LABELS, nameOf, nameText, todayLines, eventLines, allFestivals, relation, occasion } from './date-words.js';
-import { DEFAULTS, localIso, isIso, parts, events, shown, festivalList, when, cleanFamily, nextOn, daysBetween } from './dates-logic.js';
+import { DEFAULTS, cleanSettings, localIso, isIso, parts, events, shown, festivalList, when, cleanFamily, nextOn, daysBetween } from './dates-logic.js';
 import { FESTIVALS, NATIONAL } from './festivals.js';
 import { createTalk } from '../../shared/talk.js';
 import { loadSettings, saveSettings } from '../../shared/settings.js';
@@ -13,8 +13,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const talk = createTalk('dates', { test: TEST, onChange: () => setTimeout(showStatus) });
 
-const S = { settings: loadSettings('dates', DEFAULTS), pretend: TEST && isIso(q.get('today')) ? q.get('today') : null, screen: 'home', list: [], dotTimers: [] };
-S.settings.family = cleanFamily(S.settings.family);
+const S = { settings: cleanSettings(loadSettings('dates', DEFAULTS)), pretend: TEST && isIso(q.get('today')) ? q.get('today') : null, screen: 'home', list: [], dotTimers: [] };
 const today = () => S.pretend || localIso();
 const save = () => saveSettings('dates', S.settings);
 
@@ -36,7 +35,7 @@ function drawHome() {
   $('#dn').textContent = p.day;
   $('#mo').textContent = MONTHS[p.month - 1][0];
   S.list = shown(events(t, S.settings));
-  $('#up').innerHTML = S.list.map((e, i) => `<button class="ev${e.days === 0 ? ' now' : ''}" data-i="${i}" aria-label="${esc(ariaOf(e))}">
+  $('#up').innerHTML = S.list.map((e, i) => `<button class="ev${e.days === 0 ? (e.festival && e.festival.solemn ? ' solemn' : ' now') : ''}" data-i="${i}" aria-label="${esc(ariaOf(e))}">
     <span class="pic ${e.kind}" aria-hidden="true">${esc(e.icon)}</span><span><span class="nm">${esc(nameText(e))}</span><span class="dots">${dotsHtml(e.days)}</span></span></button>`).join('');
 }
 

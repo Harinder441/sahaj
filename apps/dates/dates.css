@@ -10,6 +10,7 @@
   border-radius: 20px; padding: 10px 12px; text-align: left; color: var(--ink); transition: transform .15s; }
 .ev.now { background: #ffbf00; border-color: #e09a00; animation: glow 1.4s infinite; }
 @media (prefers-reduced-motion: reduce) { .ev.now { animation: none; box-shadow: 0 0 0 6px var(--lit); } }
+.ev.solemn { border: 2px solid var(--ink); }
 #fests td.dt { white-space: nowrap; overflow-wrap: normal; }
 #fests .src { font-size: 13px; margin-top: 4px; }
 .pic { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; background: #e3f0ff; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysBetween, nextOn, isIso, parts, events, shown, festivalList, when, cleanFamily, DOTS_UP_TO } from '../dates-logic.js';
+import { daysBetween, nextOn, isIso, parts, events, shown, festivalList, when, cleanFamily, cleanSettings, DOTS_UP_TO } from '../dates-logic.js';
 import { FESTIVALS, NATIONAL } from '../festivals.js';
 import { DateWords, RELATIONS, OCCASIONS, todayLines, eventLines, nameText } from '../date-words.js';
 
@@ -97,6 +97,25 @@ test('family dates: relation words only, both occasions, and her own', () => {
   assert.deepEqual(cleanFamily([{ rel: 'renamed', occ: 'birthday', md: '01-01' }, { rel: 'veer', occ: 'gone', md: '01-01' }]), [], 'a saved id that no longer exists is dropped');
   assert.equal(cleanFamily([{ rel: 'veer', occ: 'anniversary', md: '01-01', icon: '<img>' }])[0].icon, '💍');
   assert.equal(shown(events('2027-01-10', { festivals: [], nationalOff: [], family: [{ rel: 'renamed', occ: 'birthday', md: '01-11' }] }))[0].id, 'republic');
+});
+
+test('saved festivals or nationalOff that are not lists are read as empty', () => {
+  for (const bad of [5, { lohri_2027: true }]) {
+    for (const s of [{ festivals: bad, nationalOff: [] }, { festivals: [], nationalOff: bad }]) {
+      const clean = cleanSettings({ ...s, family: [] });
+      assert.deepEqual([clean.festivals, clean.nationalOff], [[], []]);
+      assert.deepEqual(events('2027-01-10', clean).map((e) => e.id), ['republic', 'independence', 'gandhi']);
+      assert.doesNotThrow(() => events('2027-01-10', { ...s, family: [] }));
+    }
+  }
+});
+
+test('martyrdom days are spoken quietly, festivals with joy', () => {
+  assert.deepEqual(FESTIVALS.filter((f) => f.solemn).map((f) => f.id), ['tegh_bahadur_2026', 'jor_mela_2026', 'arjan_dev_2027']);
+  const arjan = { festival: FESTIVALS.find((x) => x.id === 'arjan_dev_2027'), days: 0 };
+  assert.equal(eventLines(arjan)[0].text, 'ਅੱਜ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਹੈ।');
+  assert.equal(eventLines(arjan)[0].en, 'Today is Guru Arjan Dev Ji martyrdom day.');
+  for (const f of FESTIVALS) assert.equal(eventLines({ festival: f, days: 0 })[0].text.endsWith('!'), !f.solemn, f.id);
 });
 
 test('festival data: one year, each with a source, national days fixed', () => {
